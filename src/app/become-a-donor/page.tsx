@@ -10,8 +10,10 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
-import { createClient } from "@/lib/supabase/client";
-import { donorRegistrationSchema, calculateCooldown, isAtLeast18 } from "@/lib/validators/auth";
+import { createClient, isSupabaseClientConfigured } from "@/lib/supabase/client";
+import { AccountUnavailable } from "@/components/ui/AccountUnavailable";
+import { donorRegistrationSchema } from "@/lib/validators/auth";
+import { saveDonorProfile } from "./actions";
 import { BLOOD_GROUPS, BloodGroup } from "@/lib/constants/bloodGroups";
 import {
   Heart,
@@ -34,8 +36,8 @@ import {
 const LocationPickerMap = dynamic(() => import("@/components/map/LocationPickerMap"), {
   ssr: false,
   loading: () => (
-    <div className="h-64 sm:h-72 w-full rounded-xl bg-slate-100 border border-slate-200 flex flex-col items-center justify-center gap-2 text-xs text-slate-500 animate-pulse">
-      <MapPin className="w-6 h-6 text-slate-400 animate-bounce" />
+    <div className="h-64 sm:h-72 w-full rounded-xl bg-neutral-900 border border-neutral-800 flex flex-col items-center justify-center gap-2 text-xs text-neutral-400 animate-pulse">
+      <MapPin className="w-6 h-6 text-neutral-500 animate-bounce" />
       <span>Loading interactive Dhaka map...</span>
     </div>
   ),
@@ -66,7 +68,7 @@ export default function BecomeADonorPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const isMissingSupabase = !process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder");
+  const isMissingSupabase = !isSupabaseClientConfigured();
 
   const handleChange = (field: string, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -100,10 +102,7 @@ export default function BecomeADonorPage() {
     setSuccessMessage(null);
     setFieldErrors({});
 
-    if (isMissingSupabase) {
-      setFormError("Supabase Database is not connected! .env.local is missing with your Supabase credentials. Please add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local.");
-      return;
-    }
+    if (isMissingSupabase) return;
 
     // 1. Check location selection first
     if (!hasSelectedLocation || formData.latitude === 0 || formData.longitude === 0) {
@@ -123,7 +122,7 @@ export default function BecomeADonorPage() {
 
     if (!validation.success) {
       const errors: Record<string, string> = {};
-      validation.error.errors.forEach((err) => {
+      validation.error.issues.forEach((err) => {
         const field = err.path[0] as string;
         if (!errors[field]) {
           errors[field] = err.message;
@@ -140,6 +139,7 @@ export default function BecomeADonorPage() {
       // 3. Check if user is already signed in (logged-in donor profile completion flow)
       const { data: sessionData } = await supabase.auth.getSession();
       let userId = sessionData?.session?.user?.id;
+      let hasActiveSession = Boolean(sessionData?.session);
 
       if (!userId) {
         // Sign up new user
@@ -165,18 +165,19 @@ export default function BecomeADonorPage() {
               "This email is already registered. If you already have a requester account, please sign in first to become a donor from your account."
             );
           } else if (authError.message.toLowerCase().includes("fetch failed") || authError.message.toLowerCase().includes("failed to fetch")) {
-            setFormError("Connection Error: Cannot reach Supabase database. Please verify your internet connection and .env.local configuration.");
+            setFormError("We couldn’t connect. Check your internet connection and try again.");
           } else {
-            setFormError(authError.message || "Sign up failed. Please check your credentials.");
+            setFormError("Sign up failed. Please check your credentials.");
           }
           setIsSubmitting(false);
           return;
         }
 
         userId = authData.user?.id;
+        hasActiveSession = Boolean(authData.session);
       }
 
-      if (!userId) {
+      if (!userId || !hasActiveSession) {
         // Confirmation required before session is returned
         setSuccessMessage(
           "Registration initiated! Please check your email to verify your account, then sign in to complete your donor profile."
@@ -185,38 +186,28 @@ export default function BecomeADonorPage() {
         return;
       }
 
-      // 4. Calculate Cooldown
-      const cooldownEndsAt = calculateCooldown(formData.lastDonationDate);
-      const isAvailableFinal = cooldownEndsAt ? false : formData.isAvailable;
-
-      // 5. Upsert profile with role = donor
-      await supabase.from("profiles").upsert({
-        id: userId,
-        email: formData.email.trim(),
-        full_name: formData.fullName.trim(),
-        phone: formData.phone.trim(),
-        role: "donor",
+      // 4. Server-side validation, role check, and donor record persistence
+      const saveResult = await saveDonorProfile({
+        fullName: formData.fullName,
+        bloodGroup: formData.bloodGroup,
+        phone: formData.phone,
+        dateOfBirth: formData.dateOfBirth,
+        weightConfirmed: formData.weightConfirmed,
+        lastDonationDate: formData.lastDonationDate ? formData.lastDonationDate : null,
+        latitude: formData.latitude,
+        longitude: formData.longitude,
+        addressText: formData.addressText,
+        isAvailable: formData.isAvailable,
+        disclaimerAccepted: formData.disclaimerAccepted,
       });
 
-      // 6. Save donor row with PostGIS Point (Longitude first, Latitude second!)
-      // Format: POINT(longitude latitude)
-      const postgisPoint = `POINT(${formData.longitude} ${formData.latitude})`;
-
-      const { error: donorError } = await supabase.from("donors").upsert({
-        profile_id: userId,
-        blood_group: formData.bloodGroup,
-        location: postgisPoint,
-        address_text: formData.addressText?.trim() || null,
-        is_available: isAvailableFinal,
-        last_donation_date: formData.lastDonationDate || null,
-        cooldown_ends_at: cooldownEndsAt,
-      });
-
-      if (donorError) {
-        console.error("Donor profile insert error:", donorError);
-        // Inform user without leaving broken state
+      if (!saveResult.success) {
+        if (saveResult.fieldErrors) {
+          setFieldErrors(saveResult.fieldErrors);
+        }
         setFormError(
-          `Account registered, but saving donor details encountered an issue: ${donorError.message}. Please sign in to your dashboard to finalize your location.`
+          saveResult.error ||
+            "Account registered, but saving donor details encountered an issue. Please sign in to finalize your profile."
         );
         setIsSubmitting(false);
         return;
@@ -224,36 +215,39 @@ export default function BecomeADonorPage() {
 
       // Success! Redirect to donor dashboard
       router.push("/dashboard/donor");
-    } catch (err: any) {
-      setFormError(err?.message || "An unexpected error occurred. Please verify your connection.");
+      router.refresh();
+    } catch {
+      setFormError("An unexpected error occurred. Please verify your connection.");
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-black text-neutral-100">
       <Navbar />
 
       <main className="flex-1 max-w-2xl w-full mx-auto px-4 py-10">
-        <Card className="shadow-lg border-slate-200">
+        <Card className="shadow-2xl border-neutral-800">
           <CardHeader className="text-center">
-            <div className="w-12 h-12 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-2 shadow-inner">
-              <Heart className="w-6 h-6 fill-brand-600 text-brand-600" />
+            <div className="w-12 h-12 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30 flex items-center justify-center mx-auto mb-2 shadow-inner">
+              <Heart className="w-6 h-6 fill-brand-500 text-brand-500" />
             </div>
-            <CardTitle className="text-2xl font-bold text-slate-900">Register as a Blood Donor</CardTitle>
+            <CardTitle className="text-2xl font-bold text-white">Register as a Blood Donor</CardTitle>
             <CardDescription className="max-w-md mx-auto text-xs sm:text-sm">
               Set your coverage area on the map to receive emergency alerts when someone near you needs blood.
             </CardDescription>
           </CardHeader>
 
           <CardContent className="pt-2">
-            {successMessage ? (
+            {isMissingSupabase ? (
+              <AccountUnavailable action="Donor registration" />
+            ) : successMessage ? (
               <div className="space-y-4 py-4">
-                <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                <div className="p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-200 text-sm flex items-start gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
                   <div className="space-y-1">
-                    <p className="font-semibold text-emerald-800">Registration Received!</p>
-                    <p className="text-emerald-700 leading-relaxed">{successMessage}</p>
+                    <p className="font-semibold text-emerald-300">Registration Received!</p>
+                    <p className="text-emerald-200/90 leading-relaxed">{successMessage}</p>
                   </div>
                 </div>
                 <Link href="/login">
@@ -265,30 +259,17 @@ export default function BecomeADonorPage() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-                {/* Supabase Missing Configuration Notice */}
-                {isMissingSupabase && (
-                  <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
-                    <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-semibold text-amber-900">Database Connection Required</p>
-                      <p className="text-amber-800 mt-0.5">
-                        Supabase credentials not detected in <code>.env.local</code>. Please configure your project URL and Anon Key to activate live donor registration.
-                      </p>
-                    </div>
-                  </div>
-                )}
-
                 {/* Form Error Banner */}
                 {formError && (
-                  <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 flex items-start gap-2.5 animate-shake">
-                    <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                  <div className="p-3.5 rounded-xl bg-red-500/15 border border-red-500/30 text-xs text-red-300 flex items-start gap-2.5 animate-shake">
+                    <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                     <div className="flex-1 font-medium">{formError}</div>
                   </div>
                 )}
 
                 {/* Section 1: Personal & Blood Group */}
                 <div className="space-y-4">
-                  <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider text-xs border-b pb-1 text-slate-400">
+                  <h3 className="font-bold uppercase tracking-wider text-xs border-b border-neutral-800 pb-1.5 text-neutral-400">
                     1. Donor Identity
                   </h3>
 
@@ -300,7 +281,7 @@ export default function BecomeADonorPage() {
                       onChange={(e) => handleChange("fullName", e.target.value)}
                       error={fieldErrors.fullName}
                       required
-                      leftIcon={<User className="w-4 h-4 text-slate-400" />}
+                      leftIcon={<User className="w-4 h-4 text-neutral-500" />}
                     />
 
                     <Select
@@ -327,7 +308,7 @@ export default function BecomeADonorPage() {
                       error={fieldErrors.phone}
                       helperText="11-digit Bangladeshi mobile number"
                       required
-                      leftIcon={<Phone className="w-4 h-4 text-slate-400" />}
+                      leftIcon={<Phone className="w-4 h-4 text-neutral-500" />}
                     />
 
                     <Input
@@ -338,7 +319,7 @@ export default function BecomeADonorPage() {
                       onChange={(e) => handleChange("email", e.target.value)}
                       error={fieldErrors.email}
                       required
-                      leftIcon={<Mail className="w-4 h-4 text-slate-400" />}
+                      leftIcon={<Mail className="w-4 h-4 text-neutral-500" />}
                     />
                   </div>
 
@@ -351,13 +332,13 @@ export default function BecomeADonorPage() {
                     error={fieldErrors.password}
                     helperText="At least 8 characters"
                     required
-                    leftIcon={<Lock className="w-4 h-4 text-slate-400" />}
+                    leftIcon={<Lock className="w-4 h-4 text-neutral-500" />}
                   />
                 </div>
 
                 {/* Section 2: Medical & Eligibility */}
                 <div className="space-y-4">
-                  <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider text-xs border-b pb-1 text-slate-400">
+                  <h3 className="font-bold uppercase tracking-wider text-xs border-b border-neutral-800 pb-1.5 text-neutral-400">
                     2. Medical Eligibility & Cooldown Check
                   </h3>
 
@@ -370,7 +351,7 @@ export default function BecomeADonorPage() {
                       error={fieldErrors.dateOfBirth}
                       helperText="Must be 18 years or older"
                       required
-                      leftIcon={<Calendar className="w-4 h-4 text-slate-400" />}
+                      leftIcon={<Calendar className="w-4 h-4 text-neutral-500" />}
                     />
 
                     <Input
@@ -380,48 +361,48 @@ export default function BecomeADonorPage() {
                       onChange={(e) => handleChange("lastDonationDate", e.target.value)}
                       error={fieldErrors.lastDonationDate}
                       helperText="Leave blank if never donated before"
-                      leftIcon={<Heart className="w-4 h-4 text-slate-400" />}
+                      leftIcon={<Heart className="w-4 h-4 text-neutral-500" />}
                     />
                   </div>
 
                   <div className="space-y-3 pt-1">
                     {/* Weight Checkbox */}
-                    <label className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs cursor-pointer transition-colors ${fieldErrors.weightConfirmed ? "border-red-300 bg-red-50/50" : "border-slate-200 bg-slate-50/70 hover:bg-slate-50"}`}>
+                    <label className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs cursor-pointer transition-colors ${fieldErrors.weightConfirmed ? "border-red-500/50 bg-red-500/10" : "border-neutral-800 bg-black/60 hover:bg-neutral-900"}`}>
                       <input
                         type="checkbox"
                         checked={formData.weightConfirmed}
                         onChange={(e) => handleChange("weightConfirmed", e.target.checked)}
-                        className="mt-0.5 rounded text-brand-600 focus:ring-brand-500 w-4 h-4"
+                        className="mt-0.5 rounded bg-black border-neutral-700 text-brand-600 focus:ring-brand-500 w-4 h-4"
                       />
-                      <span className="text-slate-700 leading-relaxed">
-                        <strong>Weight Confirmation:</strong> I confirm that I weigh at least 50 kg (110 lbs), meeting safe donation criteria.
+                      <span className="text-neutral-300 leading-relaxed">
+                        <strong className="text-white">Weight Confirmation:</strong> I confirm that I weigh at least 50 kg (110 lbs), meeting safe donation criteria.
                       </span>
                     </label>
                     {fieldErrors.weightConfirmed && (
-                      <p className="text-xs text-red-600 font-medium pl-1">{fieldErrors.weightConfirmed}</p>
+                      <p className="text-xs text-red-400 font-medium pl-1">{fieldErrors.weightConfirmed}</p>
                     )}
 
                     {/* Medical Disclaimer Checkbox */}
-                    <label className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs cursor-pointer transition-colors ${fieldErrors.disclaimerAccepted ? "border-red-300 bg-red-50/50" : "border-slate-200 bg-slate-50/70 hover:bg-slate-50"}`}>
+                    <label className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs cursor-pointer transition-colors ${fieldErrors.disclaimerAccepted ? "border-red-500/50 bg-red-500/10" : "border-neutral-800 bg-black/60 hover:bg-neutral-900"}`}>
                       <input
                         type="checkbox"
                         checked={formData.disclaimerAccepted}
                         onChange={(e) => handleChange("disclaimerAccepted", e.target.checked)}
-                        className="mt-0.5 rounded text-brand-600 focus:ring-brand-500 w-4 h-4"
+                        className="mt-0.5 rounded bg-black border-neutral-700 text-brand-600 focus:ring-brand-500 w-4 h-4"
                       />
-                      <span className="text-slate-700 leading-relaxed">
-                        <strong>Medical Health Declaration:</strong> I declare that I am feeling in good health, do not carry transmissible blood infections, and acknowledge that final donation eligibility is subject to on-site hospital screening.
+                      <span className="text-neutral-300 leading-relaxed">
+                        <strong className="text-white">Medical Health Declaration:</strong> I declare that I am feeling in good health, do not carry transmissible blood infections, and acknowledge that final donation eligibility is subject to on-site hospital screening.
                       </span>
                     </label>
                     {fieldErrors.disclaimerAccepted && (
-                      <p className="text-xs text-red-600 font-medium pl-1">{fieldErrors.disclaimerAccepted}</p>
+                      <p className="text-xs text-red-400 font-medium pl-1">{fieldErrors.disclaimerAccepted}</p>
                     )}
                   </div>
                 </div>
 
                 {/* Section 3: Interactive Map Location Picker */}
                 <div className="space-y-4">
-                  <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider text-xs border-b pb-1 text-slate-400">
+                  <h3 className="font-bold uppercase tracking-wider text-xs border-b border-neutral-800 pb-1.5 text-neutral-400">
                     3. Proximity Location (Required)
                   </h3>
 
@@ -433,18 +414,20 @@ export default function BecomeADonorPage() {
                   />
 
                   <Input
-                    label="Area / Landmark Note (Optional)"
+                    label="Area / Landmark Note"
                     placeholder="e.g. Near Dhanmondi 27 or Uttara Sector 4"
                     value={formData.addressText}
                     onChange={(e) => handleChange("addressText", e.target.value)}
-                    helperText="A general neighborhood note (not your exact home address)"
-                    leftIcon={<MapPin className="w-4 h-4 text-slate-400" />}
+                    error={fieldErrors.addressText}
+                    helperText="Required general neighborhood/landmark note (do not enter your exact home address)"
+                    required
+                    leftIcon={<MapPin className="w-4 h-4 text-neutral-500" />}
                   />
                 </div>
 
                 {/* Privacy Safeguard Notice */}
-                <div className="p-3.5 rounded-xl bg-blue-50/80 border border-blue-200 text-xs text-blue-800 flex items-start gap-2.5">
-                  <Shield className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                <div className="p-3.5 rounded-xl bg-blue-500/15 border border-blue-500/30 text-xs text-blue-200 flex items-start gap-2.5">
+                  <Shield className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
                   <span className="leading-relaxed">
                     <strong>Zero Coordinate Disclosure:</strong> Your exact GPS location and phone number are never exposed in public search results. Proximity search displays only approximate distance rounded to 0.5 km.
                   </span>
@@ -468,9 +451,9 @@ export default function BecomeADonorPage() {
                   )}
                 </Button>
 
-                <p className="text-center text-xs text-slate-500 pt-1">
+                <p className="text-center text-xs text-neutral-400 pt-1">
                   Already registered?{" "}
-                  <Link href="/login" className="font-semibold text-brand-600 hover:underline">
+                  <Link href="/login" className="font-semibold text-brand-400 hover:underline">
                     Sign In
                   </Link>
                 </p>

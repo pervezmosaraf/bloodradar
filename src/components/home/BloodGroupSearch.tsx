@@ -30,19 +30,19 @@ export function BloodGroupSearch() {
   ];
 
   return (
-    <Card className="border-slate-200/90 shadow-sm overflow-hidden bg-white">
+    <Card className="border-neutral-800/90 shadow-lg overflow-hidden bg-[#0d0d10]">
       <CardContent className="p-6 sm:p-8">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           {/* Header */}
           <div className="space-y-1.5 max-w-md">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-600">
-              <Heart className="w-3.5 h-3.5 fill-brand-600 text-brand-600" />
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-400">
+              <Heart className="w-3.5 h-3.5 fill-brand-500 text-brand-500" />
               <span>Immediate Compatibility Match</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
               Find Donors by Blood Group
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+            <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
               Select the patient&apos;s blood type to search for active, verified donors currently available near you.
             </p>
           </div>
@@ -75,9 +75,9 @@ export function BloodGroupSearch() {
         </div>
 
         {/* Quick Click Badges */}
-        <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-slate-400 flex items-center gap-1 mr-1">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+        <div className="mt-5 pt-4 border-t border-neutral-800 flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold text-neutral-400 flex items-center gap-1 mr-1">
+            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
             Quick Select:
           </span>
           {quickGroups.map((item) => (
@@ -87,12 +87,12 @@ export function BloodGroupSearch() {
               onClick={() => setSelectedGroup(item.group)}
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all border ${
                 selectedGroup === item.group
-                  ? "bg-brand-600 text-white border-brand-600 shadow-sm"
-                  : "bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-300 hover:bg-brand-50/50"
+                  ? "bg-brand-600 text-white border-brand-500 shadow-sm"
+                  : "bg-black text-neutral-300 border-neutral-800 hover:border-brand-500/50 hover:bg-brand-500/10"
               }`}
             >
               <span className="font-bold">{item.group}</span>
-              <span className={`text-[10px] ${selectedGroup === item.group ? "text-brand-100" : "text-slate-400"}`}>
+              <span className={`text-[10px] ${selectedGroup === item.group ? "text-brand-100" : "text-neutral-500"}`}>
                 ({item.note})
               </span>
             </button>

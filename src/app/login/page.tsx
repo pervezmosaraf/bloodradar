@@ -8,7 +8,8 @@ import { Footer } from "@/components/navigation/Footer";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, isSupabaseClientConfigured } from "@/lib/supabase/client";
+import { AccountUnavailable } from "@/components/ui/AccountUnavailable";
 import { LogIn, Lock, Mail, AlertCircle, Loader2 } from "lucide-react";
 
 export default function LoginPage() {
@@ -19,16 +20,13 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const isMissingSupabase = !process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder");
+  const isMissingSupabase = !isSupabaseClientConfigured();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    if (isMissingSupabase) {
-      setError("Supabase Database is not connected! .env.local is missing with your Supabase credentials. Please add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local.");
-      return;
-    }
+    if (isMissingSupabase) return;
 
     if (!email.trim() || !password) {
       setError("Please provide both email address and password.");
@@ -54,9 +52,9 @@ export default function LoginPage() {
             "Your email address has not been confirmed yet. Please check your inbox for the activation link."
           );
         } else if (authError.message.toLowerCase().includes("fetch failed") || authError.message.toLowerCase().includes("failed to fetch")) {
-          setError("Connection Error: Cannot reach Supabase database. Please check your .env.local configuration.");
+          setError("We couldn’t connect. Check your internet connection and try again.");
         } else {
-          setError(authError.message || "Sign in failed. Please try again.");
+          setError("Sign in failed. Please try again.");
         }
         setIsSubmitting(false);
         return;
@@ -74,9 +72,9 @@ export default function LoginPage() {
         .from("profiles")
         .select("role")
         .eq("id", user.id)
-        .single();
+        .maybeSingle();
 
-      const userRole = profile?.role || user.user_metadata?.role || "requester";
+      const userRole = profile?.role || "requester";
 
       // Role-based redirect
       if (userRole === "donor") {
@@ -86,95 +84,98 @@ export default function LoginPage() {
       } else {
         router.push("/dashboard/requester");
       }
-    } catch (err: any) {
-      setError(err?.message || "An unexpected error occurred during sign in.");
+      router.refresh();
+    } catch {
+      setError("An unexpected error occurred during sign in.");
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-black text-neutral-100">
       <Navbar />
 
       <main className="flex-1 max-w-md w-full mx-auto px-4 py-16 flex flex-col justify-center">
-        <Card className="shadow-lg border-slate-200">
+        <Card className="shadow-2xl border-neutral-800">
           <CardHeader className="text-center">
-            <div className="w-12 h-12 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-2 shadow-inner">
+            <div className="w-12 h-12 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30 flex items-center justify-center mx-auto mb-2 shadow-inner">
               <LogIn className="w-6 h-6" />
             </div>
-            <CardTitle className="text-2xl font-bold text-slate-900">Sign in to BloodRadar</CardTitle>
+            <CardTitle className="text-2xl font-bold text-white">Sign in to BloodRadar</CardTitle>
             <CardDescription>
               Access your donor or requester portal to manage emergency response actions.
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-2">
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-              {error && (
-                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 flex items-start gap-2.5 animate-shake">
-                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-                  <span className="flex-1 font-medium leading-relaxed">{error}</span>
-                </div>
-              )}
-
-              <Input
-                label="Email Address"
-                type="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  setError(null);
-                }}
-                required
-                leftIcon={<Mail className="w-4 h-4 text-slate-400" />}
-              />
-
-              <Input
-                label="Password"
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  setError(null);
-                }}
-                required
-                leftIcon={<Lock className="w-4 h-4 text-slate-400" />}
-              />
-
-              <Button
-                type="submit"
-                variant="primary"
-                fullWidth
-                size="md"
-                disabled={isSubmitting}
-                className="font-bold text-sm shadow-md"
-              >
-                {isSubmitting ? (
-                  <span className="flex items-center gap-2">
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Signing in...
-                  </span>
-                ) : (
-                  "Sign In"
+            {isMissingSupabase ? <AccountUnavailable action="Sign-in" /> : (
+              <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+                {error && (
+                  <div className="p-3.5 rounded-xl bg-red-500/15 border border-red-500/30 text-xs text-red-300 flex items-start gap-2.5 animate-shake">
+                    <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                    <span className="flex-1 font-medium leading-relaxed">{error}</span>
+                  </div>
                 )}
-              </Button>
 
-              <div className="pt-4 border-t border-slate-100 text-center text-xs text-slate-500 space-y-2">
-                <p>
-                  Don&apos;t have an account?{" "}
-                  <Link href="/register" className="font-semibold text-brand-600 hover:underline">
-                    Create Requester Account
-                  </Link>
-                </p>
-                <p>
-                  Want to save lives?{" "}
-                  <Link href="/become-a-donor" className="font-semibold text-emerald-600 hover:underline">
-                    Register as Blood Donor
-                  </Link>
-                </p>
-              </div>
-            </form>
+                <Input
+                  label="Email Address"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setError(null);
+                  }}
+                  required
+                  leftIcon={<Mail className="w-4 h-4 text-neutral-500" />}
+                />
+
+                <Input
+                  label="Password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setError(null);
+                  }}
+                  required
+                  leftIcon={<Lock className="w-4 h-4 text-neutral-500" />}
+                />
+
+                <Button
+                  type="submit"
+                  variant="primary"
+                  fullWidth
+                  size="md"
+                  disabled={isSubmitting}
+                  className="font-bold text-sm shadow-md"
+                >
+                  {isSubmitting ? (
+                    <span className="flex items-center gap-2">
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Signing in...
+                    </span>
+                  ) : (
+                    "Sign In"
+                  )}
+                </Button>
+
+                <div className="pt-4 border-t border-neutral-800 text-center text-xs text-neutral-400 space-y-2">
+                  <p>
+                    Don&apos;t have an account?{" "}
+                    <Link href="/register" className="font-semibold text-brand-400 hover:underline">
+                      Create Requester Account
+                    </Link>
+                  </p>
+                  <p>
+                    Want to save lives?{" "}
+                    <Link href="/become-a-donor" className="font-semibold text-emerald-400 hover:underline">
+                      Register as Blood Donor
+                    </Link>
+                  </p>
+                </div>
+              </form>
+            )}
           </CardContent>
         </Card>
       </main>

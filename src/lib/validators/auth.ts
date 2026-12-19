@@ -57,7 +57,7 @@ export function calculateCooldown(lastDonationDateStr?: string | null): string |
 export const donorRegistrationSchema = z.object({
   fullName: z.string().trim().min(2, "Full name must be at least 2 characters").max(100),
   bloodGroup: z.enum(BLOOD_GROUPS, {
-    errorMap: () => ({ message: "Please select a valid blood group" }),
+    error: "Please select a valid blood group",
   }),
   phone: phoneSchema,
   email: z.string().trim().email("Please provide a valid email address"),
@@ -73,20 +73,30 @@ export const donorRegistrationSchema = z.object({
   }),
   lastDonationDate: z.string().optional().nullable(),
   latitude: z
-    .number({ invalid_type_error: "Please select your location on the map" })
+    .number({ error: "Please select your location on the map" })
     .min(20, "Location must be within Bangladesh")
     .max(27, "Location must be within Bangladesh"),
   longitude: z
-    .number({ invalid_type_error: "Please select your location on the map" })
+    .number({ error: "Please select your location on the map" })
     .min(88, "Location must be within Bangladesh")
     .max(93, "Location must be within Bangladesh"),
-  addressText: z.string().trim().optional(),
+  addressText: z
+    .string({ error: "Area / Landmark Note is required" })
+    .trim()
+    .min(3, "Area / Landmark Note is required (at least 3 characters)")
+    .max(200, "Area / Landmark Note must be 200 characters or fewer"),
   isAvailable: z.boolean().default(true),
   disclaimerAccepted: z.boolean().refine((val) => val === true, {
     message: "You must agree to the medical eligibility declaration",
   }),
 });
 
+export const donorProfileServerSchema = donorRegistrationSchema.omit({
+  email: true,
+  password: true,
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type DonorRegistrationInput = z.infer<typeof donorRegistrationSchema>;
+export type DonorProfileServerInput = z.infer<typeof donorProfileServerSchema>;

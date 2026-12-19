@@ -55,28 +55,28 @@ export function Sidebar({ role, userEmail, userName, className }: SidebarProps) 
   const links = role === "admin" ? adminLinks : role === "donor" ? donorLinks : requesterLinks;
 
   const roleLabels: Record<UserRole, { label: string; badgeClass: string }> = {
-    donor: { label: "Blood Donor", badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-    requester: { label: "Requester", badgeClass: "bg-blue-50 text-blue-700 border-blue-200" },
-    admin: { label: "Administrator", badgeClass: "bg-brand-50 text-brand-700 border-brand-200" },
+    donor: { label: "Blood Donor", badgeClass: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
+    requester: { label: "Requester", badgeClass: "bg-blue-500/15 text-blue-400 border-blue-500/30" },
+    admin: { label: "Administrator", badgeClass: "bg-brand-500/15 text-brand-400 border-brand-500/30" },
   };
 
   return (
     <aside
       className={cn(
-        "w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between h-[calc(100vh-4rem)] sticky top-16",
+        "w-64 shrink-0 bg-[#0a0a0c] border-r border-neutral-800 flex flex-col justify-between h-[calc(100vh-4rem)] sticky top-16",
         className
       )}
     >
       <div className="p-4 space-y-6">
         {/* User Badge */}
-        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+        <div className="p-3.5 rounded-xl bg-black border border-neutral-800">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-brand-100 text-brand-700 font-bold flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30 font-bold flex items-center justify-center shrink-0">
               {userName ? userName.charAt(0).toUpperCase() : "U"}
             </div>
             <div className="overflow-hidden">
-              <p className="text-sm font-bold text-slate-900 truncate">{userName || "User"}</p>
-              <p className="text-[11px] text-slate-500 truncate">{userEmail || ""}</p>
+              <p className="text-sm font-bold text-white truncate">{userName || "User"}</p>
+              <p className="text-[11px] text-neutral-400 truncate">{userEmail || ""}</p>
             </div>
           </div>
           <div className="mt-2.5">
@@ -93,7 +93,7 @@ export function Sidebar({ role, userEmail, userName, className }: SidebarProps) 
 
         {/* Navigation Section */}
         <nav className="space-y-1">
-          <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+          <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-2">
             Navigation Menu
           </p>
           {links.map((link) => {
@@ -107,10 +107,10 @@ export function Sidebar({ role, userEmail, userName, className }: SidebarProps) 
                   "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
                   isActive
                     ? "bg-brand-600 text-white font-semibold shadow-sm shadow-brand-600/20"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    : "text-neutral-300 hover:bg-neutral-900 hover:text-white"
                 )}
               >
-                <Icon className={cn("w-4 h-4 shrink-0", isActive ? "text-white" : "text-slate-400")} />
+                <Icon className={cn("w-4 h-4 shrink-0", isActive ? "text-white" : "text-neutral-400")} />
                 <span>{link.label}</span>
               </Link>
             );
@@ -119,10 +119,10 @@ export function Sidebar({ role, userEmail, userName, className }: SidebarProps) 
       </div>
 
       {/* Footer / Emergency Reminder */}
-      <div className="p-4 border-t border-slate-100">
-        <div className="p-3 rounded-lg bg-red-50/70 border border-red-100 flex items-center gap-2.5">
-          <Activity className="w-4 h-4 text-brand-600 shrink-0 animate-pulse" />
-          <span className="text-xs font-semibold text-brand-800">Live Radar Status: Active</span>
+      <div className="p-4 border-t border-neutral-800">
+        <div className="p-3 rounded-lg bg-brand-500/10 border border-brand-500/25 flex items-center gap-2.5">
+          <Activity className="w-4 h-4 text-brand-400 shrink-0 animate-pulse" />
+          <span className="text-xs font-semibold text-brand-300">Live Radar Status: Active</span>
         </div>
       </div>
     </aside>

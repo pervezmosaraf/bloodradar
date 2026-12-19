@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils/cn";
@@ -20,57 +20,71 @@ export interface NavbarProps {
 
 export function Navbar({ user: propUser, onSignOut: propSignOut }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const signOutLockRef = useRef(false);
   const pathname = usePathname();
   const router = useRouter();
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
 
-  const [activeUser, setActiveUser] = useState<NavbarProps["user"]>(propUser || null);
+  const [sessionUser, setActiveUser] = useState<NavbarProps["user"]>(null);
+  const activeUser = propUser === undefined ? sessionUser : propUser;
 
   useEffect(() => {
-    if (propUser !== undefined) {
-      setActiveUser(propUser);
-      return;
-    }
+    if (propUser !== undefined) return;
+
+    let isMounted = true;
 
     // Auto-detect session from Supabase client
     async function checkAuth() {
       try {
         const { data: authData } = await supabase.auth.getUser();
+        if (!isMounted) return;
+
         if (authData?.user) {
           const userMeta = authData.user.user_metadata || {};
 
-          // Query profile for role confirmation
+          // Query profile for role confirmation (.maybeSingle avoids 406 on missing row)
           const { data: profile } = await supabase
             .from("profiles")
             .select("full_name, role")
             .eq("id", authData.user.id)
-            .single();
+            .maybeSingle();
+
+          if (!isMounted) return;
 
           setActiveUser({
             email: authData.user.email || "",
-            role: (profile?.role || userMeta.role || "requester") as any,
-            fullName: profile?.full_name || userMeta.full_name || authData.user.email?.split("@")[0] || "User",
+            role: (profile?.role || userMeta.role || "requester") as "donor" | "requester" | "admin",
+            fullName:
+              profile?.full_name ||
+              userMeta.full_name ||
+              authData.user.email?.split("@")[0] ||
+              "User",
           });
         } else {
           setActiveUser(null);
         }
       } catch {
-        setActiveUser(null);
+        if (isMounted) setActiveUser(null);
       }
     }
 
     checkAuth();
 
-    // Listen to auth state transitions
-    const { data: listener } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (session?.user) {
-        checkAuth();
-      } else {
+    // Listen only to real auth transitions (skip INITIAL_SESSION to prevent duplicate mount queries)
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "INITIAL_SESSION") return;
+      if (event === "SIGNED_OUT" || !session?.user) {
         setActiveUser(null);
+        return;
+      }
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
+        checkAuth();
       }
     });
 
     return () => {
+      isMounted = false;
       listener?.subscription.unsubscribe();
     };
   }, [propUser, supabase]);
@@ -80,10 +94,18 @@ export function Navbar({ user: propUser, onSignOut: propSignOut }: NavbarProps) 
       propSignOut();
       return;
     }
-    await supabase.auth.signOut();
-    setActiveUser(null);
-    router.push("/");
-    router.refresh();
+    if (signOutLockRef.current) return;
+    signOutLockRef.current = true;
+    setIsSigningOut(true);
+
+    try {
+      await supabase.auth.signOut();
+      setActiveUser(null);
+      router.replace("/");
+    } finally {
+      signOutLockRef.current = false;
+      setIsSigningOut(false);
+    }
   };
 
   const navLinks = [
@@ -101,34 +123,34 @@ export function Navbar({ user: propUser, onSignOut: propSignOut }: NavbarProps) 
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 w-full border-b border-neutral-800/90 bg-black/95 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2.5 group">
             <div className="relative w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-md shadow-brand-600/30 group-hover:bg-brand-700 transition-colors">
               <Activity className="w-5 h-5 animate-pulse" />
-              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white" />
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-black" />
             </div>
             <div className="flex flex-col">
-              <span className="text-xl font-extrabold tracking-tight text-slate-900 group-hover:text-brand-600 transition-colors">
-                Blood<span className="text-brand-600">Radar</span>
+              <span className="text-xl font-extrabold tracking-tight text-white group-hover:text-brand-400 transition-colors">
+                Blood<span className="text-brand-500">Radar</span>
               </span>
-              <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 -mt-1">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-neutral-400 -mt-1">
                 Emergency Network
               </span>
             </div>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-7">
+          <nav className="hidden lg:flex items-center gap-7">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "text-sm font-medium transition-colors hover:text-brand-600",
-                  pathname === link.href ? "text-brand-600 font-semibold" : "text-slate-600"
+                  "text-sm font-medium transition-colors hover:text-brand-400",
+                  pathname === link.href ? "text-brand-400 font-semibold" : "text-neutral-300"
                 )}
               >
                 {link.label}
@@ -137,7 +159,7 @@ export function Navbar({ user: propUser, onSignOut: propSignOut }: NavbarProps) 
           </nav>
 
           {/* Action CTAs */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3">
             <Link href="/emergency-request">
               <Button
                 variant="danger"
@@ -153,7 +175,7 @@ export function Navbar({ user: propUser, onSignOut: propSignOut }: NavbarProps) 
               <div className="flex items-center gap-2">
                 <Link href={getDashboardHref()}>
                   <Button variant="secondary" size="sm" className="gap-1.5 text-xs font-semibold">
-                    <User className="w-4 h-4 text-brand-600" />
+                    <User className="w-4 h-4 text-brand-400" />
                     <span>{activeUser.fullName}</span>
                     <Badge variant="default" size="sm" className="ml-1 capitalize text-[10px]">
                       {activeUser.role}
@@ -164,8 +186,9 @@ export function Navbar({ user: propUser, onSignOut: propSignOut }: NavbarProps) 
                   variant="ghost"
                   size="sm"
                   onClick={handleSignOut}
+                  disabled={isSigningOut}
                   title="Sign Out"
-                  className="text-slate-500 hover:text-red-600"
+                  className="text-neutral-400 hover:text-red-400"
                 >
                   <LogOut className="w-4 h-4" />
                 </Button>
@@ -178,8 +201,8 @@ export function Navbar({ user: propUser, onSignOut: propSignOut }: NavbarProps) 
                   </Button>
                 </Link>
                 <Link href="/become-a-donor">
-                  <Button variant="outline" size="sm" className="gap-1.5 border-brand-200 text-brand-600 hover:bg-brand-50 font-semibold">
-                    <Heart className="w-3.5 h-3.5 fill-brand-600 text-brand-600" />
+                  <Button variant="outline" size="sm" className="gap-1.5 border-brand-500/40 text-brand-400 hover:bg-brand-500/10 hover:border-brand-500/60 font-semibold">
+                    <Heart className="w-3.5 h-3.5 fill-brand-500 text-brand-500" />
                     Become a Donor
                   </Button>
                 </Link>
@@ -187,8 +210,8 @@ export function Navbar({ user: propUser, onSignOut: propSignOut }: NavbarProps) 
             )}
           </div>
 
-          {/* Mobile Menu Button */}
-          <div className="flex md:hidden items-center gap-2">
+          {/* Mobile & Tablet Menu Button */}
+          <div className="flex lg:hidden items-center gap-2">
             <Link href="/emergency-request">
               <Button variant="danger" size="sm" className="px-2.5 py-1 text-xs font-bold">
                 SOS
@@ -196,7 +219,7 @@ export function Navbar({ user: propUser, onSignOut: propSignOut }: NavbarProps) 
             </Link>
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+              className="p-2 rounded-lg text-neutral-300 hover:text-white hover:bg-neutral-900"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -205,9 +228,9 @@ export function Navbar({ user: propUser, onSignOut: propSignOut }: NavbarProps) 
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile & Tablet Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-slate-200 bg-white px-4 pt-3 pb-6 space-y-4 shadow-lg">
+        <div className="lg:hidden border-b border-neutral-800 bg-[#0a0a0c] px-4 pt-3 pb-6 space-y-4 shadow-2xl">
           <nav className="flex flex-col space-y-2">
             {navLinks.map((link) => (
               <Link
@@ -216,7 +239,7 @@ export function Navbar({ user: propUser, onSignOut: propSignOut }: NavbarProps) 
                 onClick={() => setMobileMenuOpen(false)}
                 className={cn(
                   "px-3 py-2 rounded-lg text-sm font-medium transition-colors",
-                  pathname === link.href ? "bg-brand-50 text-brand-600 font-semibold" : "text-slate-700 hover:bg-slate-50"
+                  pathname === link.href ? "bg-brand-500/15 text-brand-400 font-semibold" : "text-neutral-300 hover:bg-neutral-900 hover:text-white"
                 )}
               >
                 {link.label}
@@ -224,23 +247,24 @@ export function Navbar({ user: propUser, onSignOut: propSignOut }: NavbarProps) 
             ))}
           </nav>
 
-          <div className="pt-3 border-t border-slate-100 flex flex-col gap-2.5">
+          <div className="pt-3 border-t border-neutral-800 flex flex-col gap-2.5">
             {activeUser ? (
               <>
                 <Link href={getDashboardHref()} onClick={() => setMobileMenuOpen(false)}>
                   <Button variant="secondary" fullWidth className="gap-2">
-                    <User className="w-4 h-4 text-brand-600" />
+                    <User className="w-4 h-4 text-brand-400" />
                     Dashboard ({activeUser.fullName})
                   </Button>
                 </Link>
                 <Button
                   variant="ghost"
                   fullWidth
+                  disabled={isSigningOut}
                   onClick={() => {
                     setMobileMenuOpen(false);
                     handleSignOut();
                   }}
-                  className="text-red-600 hover:bg-red-50 gap-2"
+                  className="text-red-400 hover:bg-red-500/10 gap-2"
                 >
                   <LogOut className="w-4 h-4" />
                   Sign Out

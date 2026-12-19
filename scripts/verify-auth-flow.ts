@@ -12,7 +12,7 @@ const weakPasswordTest = registerSchema.safeParse({
   role: "requester",
 });
 assert.equal(weakPasswordTest.success, false, "Should reject passwords shorter than 8 characters");
-console.log("✓ Password minimum 8 characters enforced:", weakPasswordTest.error?.errors[0]?.message);
+console.log("✓ Password minimum 8 characters enforced:", weakPasswordTest.error?.issues[0]?.message);
 
 // 2. Phone validation (Bangladeshi 01XXXXXXXXX)
 const invalidPhoneTest = registerSchema.safeParse({
@@ -23,7 +23,7 @@ const invalidPhoneTest = registerSchema.safeParse({
   role: "requester",
 });
 assert.equal(invalidPhoneTest.success, false, "Should reject invalid non-mobile BD phone numbers");
-console.log("✓ Bangladeshi phone format enforced:", invalidPhoneTest.error?.errors[0]?.message);
+console.log("✓ Bangladeshi phone format enforced:", invalidPhoneTest.error?.issues[0]?.message);
 
 // 3. Donor registration requires map coordinates
 const missingLocationTest = donorRegistrationSchema.safeParse({
@@ -36,6 +36,7 @@ const missingLocationTest = donorRegistrationSchema.safeParse({
   weightConfirmed: true,
   latitude: 0, // Not selected
   longitude: 0,
+  addressText: "Dhanmondi 27, Dhaka",
   disclaimerAccepted: true,
 });
 assert.equal(missingLocationTest.success, false, "Should reject missing map coordinates");
@@ -55,7 +56,7 @@ const underageTest = donorRegistrationSchema.safeParse({
   disclaimerAccepted: true,
 });
 assert.equal(underageTest.success, false, "Should reject underage donors");
-console.log("✓ Age >= 18 strictly enforced:", underageTest.error?.errors[0]?.message);
+console.log("✓ Age >= 18 strictly enforced:", underageTest.error?.issues[0]?.message);
 
 // 5. Cooldown calculation
 const recentDonation = new Date(Date.now() - 30 * 86400 * 1000).toISOString().split("T")[0]; // 30 days ago
@@ -74,9 +75,10 @@ const noDisclaimerTest = donorRegistrationSchema.safeParse({
   weightConfirmed: true,
   latitude: 23.75,
   longitude: 90.38,
+  addressText: "Dhanmondi 27, Dhaka",
   disclaimerAccepted: false, // Not accepted
 });
 assert.equal(noDisclaimerTest.success, false, "Should require medical disclaimer");
-console.log("✓ Medical health declaration required:", noDisclaimerTest.error?.errors[0]?.message);
+console.log("✓ Medical health declaration required:", noDisclaimerTest.error?.issues[0]?.message);
 
 console.log("\nALL AUTH & REGISTRATION VALIDATION SCENARIOS VERIFIED SUCCESSFULLY!");

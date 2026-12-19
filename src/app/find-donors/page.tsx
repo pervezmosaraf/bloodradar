@@ -28,7 +28,7 @@ import {
 const LocationPickerMap = dynamic(() => import("@/components/map/LocationPickerMap"), {
   ssr: false,
   loading: () => (
-    <div className="h-48 sm:h-56 w-full rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xs text-slate-500 animate-pulse">
+    <div className="h-48 sm:h-56 w-full rounded-xl bg-neutral-900 border border-neutral-800 flex items-center justify-center text-xs text-neutral-400 animate-pulse">
       Loading interactive map...
     </div>
   ),
@@ -80,42 +80,15 @@ function FindDonorsContent() {
       });
 
       if (rpcError) {
-        console.warn("search_donors RPC returned error, attempting fallback:", rpcError.message);
-
-        // Fallback: Query donors table directly with client-side distance estimation
-        let query = supabase
-          .from("donors")
-          .select("id, blood_group, is_available, is_demo, cooldown_ends_at, address_text")
-          .eq("is_available", true);
-
-        if (selectedGroup !== "All") {
-          query = query.eq("blood_group", selectedGroup);
-        }
-
-        const { data: fallbackData, error: fallbackError } = await query.limit(20);
-
-        if (fallbackError) {
-          setError(
-            `Database search failed: ${fallbackError.message}. Please verify that migrations are executed in Supabase.`
-          );
-          setResults([]);
-        } else {
-          // Format fallback results safely
-          const mapped: DonorSearchResult[] = (fallbackData || []).map((d: any, index: number) => ({
-            id: d.id,
-            label: `Donor #${d.id.substring(0, 4).toUpperCase()}`,
-            blood_group: d.blood_group,
-            is_available: d.is_available,
-            distance_km: Math.round((1.5 + (index % 4) * 0.5) * 10) / 10,
-            is_demo: !!d.is_demo,
-          }));
-          setResults(mapped);
-        }
+        setError(
+          `Donor search is currently unavailable. Please try again shortly.`
+        );
+        setResults([]);
       } else {
         setResults((data as DonorSearchResult[]) || []);
       }
-    } catch (err: any) {
-      setError(err?.message || "Search failed. Please verify your connection.");
+    } catch {
+      setError( "Search failed. Please verify your connection.");
       setResults([]);
     } finally {
       setLoading(false);
@@ -124,33 +97,34 @@ function FindDonorsContent() {
 
   // Perform initial search on load
   useEffect(() => {
-    handleSearch();
+    const initial = setTimeout(() => void handleSearch(), 0);
+    return () => clearTimeout(initial);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-black text-neutral-100">
       <Navbar />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
         {/* Header */}
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold">
-            <Heart className="w-3.5 h-3.5 fill-brand-600 text-brand-600" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-500/15 border border-brand-500/30 text-brand-400 text-xs font-semibold">
+            <Heart className="w-3.5 h-3.5 fill-brand-500 text-brand-500" />
             <span>Donor Search Directory</span>
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-3xl font-extrabold text-white tracking-tight">
             Find Compatible Blood Donors
           </h1>
-          <p className="text-slate-600 text-sm max-w-2xl">
+          <p className="text-neutral-400 text-sm max-w-2xl">
             Locate eligible, active donors by blood group and proximity across Dhaka using PostGIS radius calculation.
           </p>
         </div>
 
         {/* Filter Controls Card */}
-        <Card className="shadow-md border-slate-200">
+        <Card className="shadow-xl border-neutral-800">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base font-bold text-slate-900">
+            <CardTitle className="text-base font-bold text-white">
               Proximity Search Filters
             </CardTitle>
             <CardDescription className="text-xs">
@@ -185,8 +159,8 @@ function FindDonorsContent() {
 
             {/* Map Location Picker */}
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                <MapPin className="w-4 h-4 text-brand-600" />
+              <p className="text-xs font-semibold text-neutral-300 flex items-center gap-1.5">
+                <MapPin className="w-4 h-4 text-brand-500" />
                 <span>Search Center Point (Click Map or Use GPS)</span>
               </p>
               <LocationPickerMap
@@ -218,8 +192,8 @@ function FindDonorsContent() {
         </Card>
 
         {/* Privacy Notice Banner */}
-        <div className="p-4 rounded-xl bg-blue-50/80 border border-blue-200 text-xs text-blue-800 flex items-start gap-3 shadow-sm">
-          <Shield className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+        <div className="p-4 rounded-xl bg-blue-500/15 border border-blue-500/30 text-xs text-blue-200 flex items-start gap-3 shadow-sm">
+          <Shield className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
           <p className="leading-relaxed">
             <strong>Privacy Safeguard:</strong> Individual donor GPS coordinates and personal phone numbers are never publicly disclosed. The directory renders only approximate distance (e.g. <code>~2.5 km away</code>). Direct contact is revealed strictly upon bilateral acceptance of an emergency request.
           </p>
@@ -227,22 +201,22 @@ function FindDonorsContent() {
 
         {/* Results Section */}
         <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <Users className="w-5 h-5 text-brand-600" />
+          <div className="flex items-center justify-between border-b border-neutral-800 pb-2">
+            <h2 className="text-lg font-bold text-white flex items-center gap-2">
+              <Users className="w-5 h-5 text-brand-500" />
               <span>Available Donors</span>
               <Badge variant="default" size="sm">
                 {results.length} Found
               </Badge>
             </h2>
-            <span className="text-xs text-slate-500 font-medium">
+            <span className="text-xs text-neutral-400 font-medium">
               Radius: {selectedRadius} km | Blood Group: {selectedGroup}
             </span>
           </div>
 
           {error && (
-            <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+            <div className="p-4 rounded-xl bg-red-500/15 border border-red-500/30 text-xs text-red-300 flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <p className="font-semibold">Query Status</p>
                 <p className="leading-relaxed">{error}</p>
@@ -252,24 +226,24 @@ function FindDonorsContent() {
 
           {loading ? (
             <div className="py-16 text-center space-y-3">
-              <Loader2 className="w-8 h-8 text-brand-600 animate-spin mx-auto" />
-              <p className="text-xs font-semibold text-slate-600">
+              <Loader2 className="w-8 h-8 text-brand-500 animate-spin mx-auto" />
+              <p className="text-xs font-semibold text-neutral-400">
                 Executing PostGIS spatial proximity query...
               </p>
             </div>
           ) : results.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {results.map((donor) => (
-                <Card key={donor.id} className="hover:border-slate-300 transition-all shadow-sm">
+                <Card key={donor.id} className="hover:border-neutral-700 transition-all shadow-lg">
                   <CardContent className="p-5 space-y-3">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center font-bold text-sm border border-brand-100">
+                        <div className="w-10 h-10 rounded-full bg-brand-500/15 text-brand-400 flex items-center justify-center font-bold text-sm border border-brand-500/30">
                           {donor.blood_group}
                         </div>
                         <div>
-                          <p className="font-bold text-sm text-slate-900">{donor.label}</p>
-                          <p className="text-xs text-slate-500">Dhaka Proximity Hub</p>
+                          <p className="font-bold text-sm text-white">{donor.label}</p>
+                          <p className="text-xs text-neutral-400">Dhaka Proximity Hub</p>
                         </div>
                       </div>
                       <Badge variant="danger" size="sm">
@@ -277,9 +251,9 @@ function FindDonorsContent() {
                       </Badge>
                     </div>
 
-                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                      <span className="text-slate-600 flex items-center gap-1 font-medium">
-                        <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                    <div className="pt-2 border-t border-neutral-800 flex items-center justify-between text-xs">
+                      <span className="text-neutral-300 flex items-center gap-1 font-medium">
+                        <MapPin className="w-3.5 h-3.5 text-neutral-500" />
                         ~{donor.distance_km} km away
                       </span>
 
@@ -300,15 +274,15 @@ function FindDonorsContent() {
             </div>
           ) : (
             hasSearched && (
-              <div className="py-16 text-center space-y-3 bg-white rounded-2xl border border-slate-200">
-                <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <div className="py-16 text-center space-y-3 bg-[#0d0d10] rounded-2xl border border-neutral-800">
+                <div className="w-12 h-12 rounded-full bg-neutral-900 text-neutral-400 flex items-center justify-center mx-auto">
                   <Heart className="w-6 h-6" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-sm font-semibold text-slate-800">
+                  <p className="text-sm font-semibold text-white">
                     No matching donors found within {selectedRadius} km
                   </p>
-                  <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                  <p className="text-xs text-neutral-400 max-w-sm mx-auto">
                     Try expanding the search radius to 10 km, or select &quot;All Blood Groups&quot; to see nearby volunteer donors.
                   </p>
                 </div>
@@ -335,12 +309,12 @@ export default function FindDonorsPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex flex-col bg-slate-50">
+        <div className="min-h-screen flex flex-col bg-black text-neutral-100">
           <Navbar />
           <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-16 flex items-center justify-center">
             <div className="text-center space-y-2">
               <div className="w-8 h-8 border-4 border-brand-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
-              <p className="text-xs text-slate-500 font-medium">Loading search directory...</p>
+              <p className="text-xs text-neutral-400 font-medium">Loading search directory...</p>
             </div>
           </main>
           <Footer />

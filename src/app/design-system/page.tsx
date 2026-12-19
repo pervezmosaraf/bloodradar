@@ -78,18 +78,19 @@ export default function DesignSystemPage() {
 
   // Interactive test state for Cooldown Ring
   const [cooldownDaysLeft, setCooldownDaysLeft] = useState<number>(64);
+  const [previewStart] = useState(() => Date.now());
   const cooldownDate =
     cooldownDaysLeft > 0
-      ? new Date(Date.now() + cooldownDaysLeft * 86400 * 1000).toISOString()
+      ? new Date(previewStart + cooldownDaysLeft * 86400 * 1000).toISOString()
       : null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-black text-neutral-100">
       <Navbar />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
         {/* Showcase Header */}
-        <div className="bg-gradient-to-r from-brand-900 via-navy-950 to-navy-900 rounded-3xl p-8 lg:p-12 text-white shadow-xl relative overflow-hidden">
+        <div className="bg-gradient-to-br from-black via-[#0d0d10] to-brand-950/70 border border-neutral-800 rounded-3xl p-8 lg:p-12 text-white shadow-2xl relative overflow-hidden">
           <div className="relative z-10 max-w-3xl space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/20 border border-brand-500/30 text-brand-300 text-xs font-semibold">
               <Activity className="w-3.5 h-3.5 animate-pulse" />
@@ -98,7 +99,7 @@ export default function DesignSystemPage() {
             <h1 className="text-3xl lg:text-5xl font-black tracking-tight leading-tight">
               Blood<span className="text-brand-500">Radar</span> Component Library
             </h1>
-            <p className="text-slate-300 text-base lg:text-lg leading-relaxed">
+            <p className="text-neutral-300 text-base lg:text-lg leading-relaxed">
               Interactive testbed for buttons, inputs, badges, countdown timers, and cooldown tracking components.
             </p>
           </div>
@@ -110,28 +111,28 @@ export default function DesignSystemPage() {
             title="Differentiator 1"
             value="3-5-10 km"
             description="Cascading Geolocation notifications via PostGIS"
-            icon={<Radio className="w-5 h-5 text-brand-600" />}
+            icon={<Radio className="w-5 h-5 text-brand-400" />}
             accentColor="brand"
           />
           <StatCard
             title="Differentiator 2"
             value="Countdown"
             description="Live client countdown + DB now() deadline lock"
-            icon={<Activity className="w-5 h-5 text-emerald-600" />}
+            icon={<Activity className="w-5 h-5 text-emerald-400" />}
             accentColor="emerald"
           />
           <StatCard
             title="Differentiator 3"
             value="Locking"
             description="SELECT FOR UPDATE single-acceptance concurrency"
-            icon={<ShieldAlert className="w-5 h-5 text-navy-800" />}
+            icon={<ShieldAlert className="w-5 h-5 text-neutral-200" />}
             accentColor="navy"
           />
           <StatCard
             title="Differentiator 4"
             value="90-Day"
             description="Requester-confirmed cooldown tracking"
-            icon={<Heart className="w-5 h-5 text-amber-600" />}
+            icon={<Heart className="w-5 h-5 text-amber-400" />}
             accentColor="amber"
           />
         </div>
@@ -149,7 +150,7 @@ export default function DesignSystemPage() {
             <CardContent className="space-y-6">
               {/* Buttons */}
               <div className="space-y-2">
-                <p className="text-xs font-bold uppercase text-slate-500">Buttons</p>
+                <p className="text-xs font-bold uppercase text-neutral-400">Buttons</p>
                 <div className="flex flex-wrap items-center gap-2.5">
                   <Button variant="primary">Primary</Button>
                   <Button variant="secondary">Secondary</Button>
@@ -165,7 +166,7 @@ export default function DesignSystemPage() {
 
               {/* Badges */}
               <div className="space-y-2">
-                <p className="text-xs font-bold uppercase text-slate-500">Badges</p>
+                <p className="text-xs font-bold uppercase text-neutral-400">Badges</p>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="blood">O+ Universal</Badge>
                   <Badge variant="blood">AB- Rare</Badge>
@@ -197,13 +198,13 @@ export default function DesignSystemPage() {
               </div>
 
               {/* Live Countdown & Interactive Verification Controls */}
-              <div className="space-y-3 pt-2 border-t border-slate-100">
+              <div className="space-y-3 pt-2 border-t border-neutral-800">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <p className="text-xs font-bold uppercase text-slate-700">
+                    <p className="text-xs font-bold uppercase text-neutral-200">
                       Live Countdown Component (Differentiator 2)
                     </p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-neutral-400">
                       Ticks every second. Urgency styling: &lt;30m Red/Pulse, &lt;2h Amber, &ge;2h Normal.
                     </p>
                   </div>
@@ -215,8 +216,8 @@ export default function DesignSystemPage() {
                 </div>
 
                 {/* Interactive Test Triggers for Countdown */}
-                <div className="flex flex-wrap items-center gap-2 pt-1 bg-slate-50 p-2.5 rounded-lg border border-slate-200/60">
-                  <span className="text-[11px] font-semibold text-slate-600">Test Triggers:</span>
+                <div className="flex flex-wrap items-center gap-2 pt-1 bg-black p-2.5 rounded-lg border border-neutral-800">
+                  <span className="text-[11px] font-semibold text-neutral-400">Test Triggers:</span>
                   <Button
                     size="sm"
                     variant="outline"
@@ -244,7 +245,7 @@ export default function DesignSystemPage() {
                   <Button
                     size="sm"
                     variant="outline"
-                    className="text-xs py-1 h-7 text-red-600"
+                    className="text-xs py-1 h-7 text-red-400"
                     onClick={() => setDeadline(new Date(Date.now() - 5000).toISOString())}
                   >
                     Immediate Expired
@@ -261,7 +262,7 @@ export default function DesignSystemPage() {
                     Reset
                   </Button>
                   {expiredCount > 0 && (
-                    <span className="text-[11px] font-bold text-red-600 ml-auto">
+                    <span className="text-[11px] font-bold text-red-400 ml-auto">
                       Expired callback fired: {expiredCount} time(s)
                     </span>
                   )}
@@ -271,8 +272,8 @@ export default function DesignSystemPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <span className="text-xs text-slate-500">Component Sandbox Mode</span>
-              <span className="text-xs text-slate-400">Route: /design-system</span>
+              <span className="text-xs text-neutral-400">Component Sandbox Mode</span>
+              <span className="text-xs text-neutral-500">Route: /design-system</span>
             </CardFooter>
           </Card>
 
@@ -289,8 +290,8 @@ export default function DesignSystemPage() {
                 <CooldownRing cooldownEndsAt={cooldownDate} />
 
                 {/* Interactive Test Triggers for Cooldown */}
-                <div className="pt-3 border-t border-slate-100 space-y-2">
-                  <p className="text-[11px] font-semibold text-slate-600 text-center">
+                <div className="pt-3 border-t border-neutral-800 space-y-2">
+                  <p className="text-[11px] font-semibold text-neutral-400 text-center">
                     Interactive Cooldown States:
                   </p>
                   <div className="grid grid-cols-3 gap-1.5">
@@ -322,14 +323,14 @@ export default function DesignSystemPage() {
                 </div>
               </CardContent>
               <CardFooter className="justify-center">
-                <span className="text-xs text-slate-500">Tracked via donation_history</span>
+                <span className="text-xs text-neutral-400">Tracked via donation_history</span>
               </CardFooter>
             </Card>
 
-            <Card className="bg-gradient-to-br from-slate-900 to-navy-950 text-white border-0">
+            <Card className="bg-gradient-to-br from-black to-[#0d0d10] text-white border border-neutral-800">
               <CardContent className="space-y-3 pt-6">
                 <h4 className="font-bold text-sm">Design System Specifications</h4>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <p className="text-xs text-neutral-400 leading-relaxed">
                   Tailwind CSS design tokens, custom components, PostGIS spatial models, and Zod schemas established for Phase 2 implementation.
                 </p>
               </CardContent>

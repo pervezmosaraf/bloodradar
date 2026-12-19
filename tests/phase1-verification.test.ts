@@ -161,7 +161,7 @@ describe("Phase 1 Verification Suite", () => {
         deadlineHours: 4,
         singleDonor: true,
         notes: "Emergency post-operative bypass requirement",
-        isDemoMode: false,
+        idempotencyKey: "11111111-1111-4111-8111-111111111111",
       };
       const result = bloodRequestSchema.safeParse(validRequest);
       assert.equal(result.success, true);
@@ -177,9 +177,9 @@ describe("Phase 1 Verification Suite", () => {
         addressText: "Panthapath, Dhaka",
         latitude: 23.753,
         longitude: 90.3817,
-        neededBy: new Date().toISOString(),
         deadlineHours: 4,
         singleDonor: true,
+        idempotencyKey: "22222222-2222-4222-8222-222222222222",
       };
       const result = bloodRequestSchema.safeParse(invalidRequest);
       assert.equal(result.success, false);

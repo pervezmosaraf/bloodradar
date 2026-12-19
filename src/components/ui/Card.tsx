@@ -9,8 +9,8 @@ export function Card({ className, hoverEffect = false, children, ...props }: Car
   return (
     <div
       className={cn(
-        "bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden",
-        hoverEffect && "transition-all duration-200 hover:shadow-md hover:border-slate-300",
+        "bg-[#0d0d10] rounded-xl border border-neutral-800/90 shadow-lg shadow-black/40 overflow-hidden",
+        hoverEffect && "transition-all duration-200 hover:shadow-xl hover:border-neutral-700",
         className
       )}
       {...props}
@@ -22,7 +22,7 @@ export function Card({ className, hoverEffect = false, children, ...props }: Car
 
 export function CardHeader({ className, children, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("px-6 py-5 border-b border-slate-100 flex flex-col gap-1.5", className)} {...props}>
+    <div className={cn("px-6 py-5 border-b border-neutral-800/80 flex flex-col gap-1.5", className)} {...props}>
       {children}
     </div>
   );
@@ -30,7 +30,7 @@ export function CardHeader({ className, children, ...props }: HTMLAttributes<HTM
 
 export function CardTitle({ className, children, ...props }: HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <h3 className={cn("text-lg font-semibold text-slate-900 tracking-tight", className)} {...props}>
+    <h3 className={cn("text-lg font-semibold text-white tracking-tight", className)} {...props}>
       {children}
     </h3>
   );
@@ -38,7 +38,7 @@ export function CardTitle({ className, children, ...props }: HTMLAttributes<HTML
 
 export function CardDescription({ className, children, ...props }: HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={cn("text-sm text-slate-500 leading-relaxed", className)} {...props}>
+    <p className={cn("text-sm text-neutral-400 leading-relaxed", className)} {...props}>
       {children}
     </p>
   );
@@ -55,7 +55,7 @@ export function CardContent({ className, children, ...props }: HTMLAttributes<HT
 export function CardFooter({ className, children, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("px-6 py-4 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between", className)}
+      className={cn("px-6 py-4 bg-black/50 border-t border-neutral-800/80 flex items-center justify-between", className)}
       {...props}
     >
       {children}

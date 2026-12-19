@@ -36,3 +36,10 @@ yarn-error.log*
 next-env.d.ts
 
 .vercel
+
+
+# local database backups (always store backups outside repository as well)
+*.dump
+*.backup
+*.sql.bak
+/backups/

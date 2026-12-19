@@ -46,16 +46,21 @@ export async function submitContactMessage(
 
   // Check if Supabase keys are configured
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!supabaseUrl || supabaseUrl.includes("placeholder")) {
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (
+    !supabaseUrl ||
+    supabaseUrl.includes("placeholder") ||
+    !supabaseKey ||
+    supabaseKey.includes("placeholder")
+  ) {
     return {
-      success: true,
-      message:
-        "Message received locally. (Database storage will activate as soon as Supabase credentials are configured in .env.local).",
+      success: false,
+      message: "Contact submissions are temporarily unavailable. Please try again later.",
     };
   }
 
   try {
-    const supabase = createServerSupabaseClient();
+    const supabase = await createServerSupabaseClient();
     const { error } = await supabase.from("contact_messages").insert([
       {
         name,
@@ -66,10 +71,10 @@ export async function submitContactMessage(
     ]);
 
     if (error) {
-      console.error("Supabase contact_messages insert error:", error);
+      console.error("Contact submission failed.");
       return {
         success: false,
-        message: "Failed to store message: " + error.message,
+        message: "Your message could not be saved. Please try again.",
       };
     }
 
@@ -77,8 +82,8 @@ export async function submitContactMessage(
       success: true,
       message: "Thank you! Your message has been received and logged in the database.",
     };
-  } catch (err) {
-    console.error("Contact submission error:", err);
+  } catch {
+    console.error("Contact submission unavailable.");
     return {
       success: false,
       message: "An unexpected error occurred while transmitting your message.",

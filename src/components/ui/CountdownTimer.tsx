@@ -43,7 +43,6 @@ export function CountdownTimer({
   }, [onExpire]);
 
   useEffect(() => {
-    setMounted(true);
     const deadlineStr = typeof deadline === "string" ? deadline : deadline.toISOString();
     const targetDate = new Date(deadline).getTime();
 
@@ -69,24 +68,20 @@ export function CountdownTimer({
       return true;
     };
 
-    const isRunning = calculateTimeLeft();
-    if (!isRunning) return;
-
-    const interval = setInterval(() => {
-      const stillRunning = calculateTimeLeft();
-      if (!stillRunning) {
-        clearInterval(interval);
-      }
-    }, 1000);
-
-    return () => clearInterval(interval);
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      setMounted(true);
+      if (calculateTimeLeft()) timer = setTimeout(tick, 1000);
+    };
+    timer = setTimeout(tick, 0);
+    return () => clearTimeout(timer);
   }, [deadline]);
 
   if (!mounted) {
     return (
       <div
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-lg border font-mono tracking-tight text-navy-900 bg-slate-50 border-slate-200 opacity-60",
+          "inline-flex items-center gap-1.5 rounded-lg border font-mono tracking-tight text-neutral-200 bg-neutral-900 border-neutral-800 opacity-60",
           size === "sm" ? "text-xs px-2 py-0.5" : size === "lg" ? "text-base px-4 py-2 font-bold" : "text-sm px-3 py-1 font-semibold",
           className
         )}
@@ -101,7 +96,7 @@ export function CountdownTimer({
     return (
       <div
         className={cn(
-          "inline-flex items-center gap-1.5 font-bold text-red-600 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1 text-xs",
+          "inline-flex items-center gap-1.5 font-bold text-red-400 bg-red-500/15 border border-red-500/30 rounded-lg px-2.5 py-1 text-xs",
           className
         )}
       >
@@ -114,15 +109,15 @@ export function CountdownTimer({
   // Urgency tiers:
   // Critical: < 30 minutes (red + pulse)
   // Urgent: < 2 hours (amber)
-  // Normal: >= 2 hours (navy/slate)
+  // Normal: >= 2 hours (neutral dark)
   const isCritical = timeLeft.totalMs < 30 * 60 * 1000;
   const isUrgent = timeLeft.totalMs < 2 * 60 * 60 * 1000;
 
   const colorStyles = isCritical
-    ? "text-red-700 bg-red-50 border-red-200 animate-pulse"
+    ? "text-red-400 bg-red-500/15 border-red-500/30 animate-pulse motion-reduce:animate-none"
     : isUrgent
-    ? "text-amber-700 bg-amber-50 border-amber-200"
-    : "text-navy-900 bg-slate-50 border-slate-200";
+    ? "text-amber-400 bg-amber-500/15 border-amber-500/30"
+    : "text-neutral-200 bg-neutral-900 border-neutral-800";
 
   const sizeStyles = {
     sm: "text-xs px-2 py-0.5",

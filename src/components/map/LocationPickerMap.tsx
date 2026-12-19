@@ -47,6 +47,9 @@ export interface LocationPickerMapProps {
   initialLng?: number;
   onChange: (lat: number, lng: number) => void;
   error?: string;
+  label?: string;
+  description?: string;
+  privacyHint?: string;
 }
 
 export default function LocationPickerMap({
@@ -54,11 +57,25 @@ export default function LocationPickerMap({
   initialLng,
   onChange,
   error,
+  label = "Donor Coverage Location",
+  description = "Click on the map or drag the pin to set where you are available to respond to emergencies.",
+  privacyHint = "We use this location to match you with nearby requests. Your exact location stays private.",
 }: LocationPickerMapProps) {
   const defaultCenter = { lat: 23.8103, lng: 90.4125 }; // Central Dhaka
-  const [selectedPosition, setSelectedPosition] = useState<{ lat: number; lng: number } | null>(
-    initialLat && initialLng ? { lat: initialLat, lng: initialLng } : null
-  );
+  const isValidCoord = (lat?: number, lng?: number): lat is number =>
+    typeof lat === "number" &&
+    typeof lng === "number" &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    lat >= 20 &&
+    lat <= 27 &&
+    lng >= 88 &&
+    lng <= 93;
+
+  // The parent owns the coordinate selected by tap, drag, GPS or hospital lookup.
+  const selectedPosition = isValidCoord(initialLat, initialLng)
+    ? { lat: Math.round(initialLat * 10000) / 10000, lng: Math.round(initialLng! * 10000) / 10000 }
+    : null;
   const [geoLocating, setGeoLocating] = useState(false);
   const [geoError, setGeoError] = useState<string | null>(null);
 
@@ -66,7 +83,6 @@ export default function LocationPickerMap({
     (lat: number, lng: number) => {
       const roundedLat = Math.round(lat * 10000) / 10000;
       const roundedLng = Math.round(lng * 10000) / 10000;
-      setSelectedPosition({ lat: roundedLat, lng: roundedLng });
       onChange(roundedLat, roundedLng);
       setGeoError(null);
     },
@@ -124,9 +140,9 @@ export default function LocationPickerMap({
   return (
     <div className="space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <label className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
-          <MapPin className="w-4 h-4 text-brand-600" />
-          <span>Donor Coverage Location <span className="text-brand-600">*</span></span>
+        <label className="text-sm font-semibold text-white flex items-center gap-1.5">
+          <MapPin className="w-4 h-4 text-brand-500" />
+          <span>{label} <span className="text-brand-500">*</span></span>
         </label>
         <Button
           type="button"
@@ -134,26 +150,26 @@ export default function LocationPickerMap({
           size="sm"
           onClick={handleUseCurrentLocation}
           disabled={geoLocating}
-          className="text-xs gap-1.5 h-8 py-0 border-slate-300 hover:bg-slate-50 text-slate-700"
+          className="text-xs gap-1.5 h-8 py-0 border-neutral-700 hover:bg-neutral-900 text-neutral-200"
         >
-          <Navigation className={`w-3.5 h-3.5 text-brand-600 ${geoLocating ? "animate-spin" : ""}`} />
+          <Navigation className={`w-3.5 h-3.5 text-brand-500 ${geoLocating ? "animate-spin" : ""}`} />
           {geoLocating ? "Detecting GPS..." : "Use My Current Location"}
         </Button>
       </div>
 
-      <p className="text-xs text-slate-500">
-        Click on the map or drag the pin to set where you are available to respond to emergencies.
+      <p className="text-xs text-neutral-400">
+        {description}
       </p>
 
       {geoError && (
-        <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+        <div className="p-2.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-xs text-amber-300 flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
           <span>{geoError}</span>
         </div>
       )}
 
       {/* Map Container */}
-      <div className={`relative h-64 sm:h-72 w-full rounded-xl overflow-hidden border ${error ? "border-red-400 ring-2 ring-red-100" : "border-slate-300 shadow-inner"}`}>
+      <div className={`relative h-64 sm:h-72 w-full rounded-xl overflow-hidden border ${error ? "border-red-500/80 ring-2 ring-red-500/20" : "border-neutral-800 shadow-inner"}`}>
         <MapContainer
           center={[markerPosition.lat, markerPosition.lng]}
           zoom={12}
@@ -179,8 +195,8 @@ export default function LocationPickerMap({
         </MapContainer>
 
         {!selectedPosition && (
-          <div className="absolute inset-0 bg-slate-900/10 pointer-events-none z-20 flex items-center justify-center p-4">
-            <div className="bg-white/95 backdrop-blur-sm px-4 py-2 rounded-lg shadow-md border border-slate-200 text-xs font-semibold text-slate-800 text-center">
+          <div className="absolute inset-0 bg-black/25 pointer-events-none z-20 flex items-center justify-center p-4">
+            <div className="bg-black/90 backdrop-blur-sm px-4 py-2 rounded-lg shadow-lg border border-neutral-700 text-xs font-semibold text-white text-center">
               📍 Click anywhere on the map to place your pin
             </div>
           </div>
@@ -189,17 +205,17 @@ export default function LocationPickerMap({
 
       {/* Selected Confirmation */}
       {selectedPosition ? (
-        <div className="flex items-center gap-2 text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+        <div className="flex items-center gap-2 text-xs font-medium text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 rounded-lg p-2.5">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>
             Location selected: <strong>{selectedPosition.lat.toFixed(4)}°N, {selectedPosition.lng.toFixed(4)}°E</strong>.
-            <span className="text-emerald-700 font-normal ml-1">
-              (Stored as PostGIS geography point. Your exact location is never exposed publicly.)
+            <span className="text-emerald-400/90 font-normal ml-1">
+              {privacyHint}
             </span>
           </span>
         </div>
       ) : (
-        error && <p className="text-xs text-red-600 font-medium">{error}</p>
+        error && <p className="text-xs text-red-400 font-medium">{error}</p>
       )}
     </div>
   );

@@ -136,7 +136,7 @@ export function HeroRadarVisual() {
             <Building2 className="w-4 h-4" />
           </div>
         </div>
-        <span className="mt-1.5 px-2 py-0.5 rounded-full bg-navy-950/90 border border-brand-500/40 text-[10px] font-bold text-white tracking-wider uppercase shadow-md">
+        <span className="mt-1.5 px-2 py-0.5 rounded-full bg-black/90 border border-brand-500/40 text-[10px] font-bold text-white tracking-wider uppercase shadow-md">
           Request Point
         </span>
       </div>

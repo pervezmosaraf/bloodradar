@@ -58,6 +58,8 @@ export interface BloodRequest {
   current_radius_km: number; // 3, 5, 10
   stage_duration_seconds: number;
   stage_started_at: string;
+  next_escalation_at?: string | null;
+  last_expanded_at?: string | null;
   status: RequestStatus;
   single_donor: boolean;
   notes?: string | null;

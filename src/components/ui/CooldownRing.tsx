@@ -6,6 +6,7 @@ import { CheckCircle2, ShieldAlert } from "lucide-react";
 
 export interface CooldownRingProps {
   cooldownEndsAt: string | null;
+  initialNowMs?: number;
   size?: number;
   strokeWidth?: number;
   className?: string;
@@ -13,29 +14,40 @@ export interface CooldownRingProps {
 
 export function CooldownRing({
   cooldownEndsAt,
+  initialNowMs,
   size = 140,
   strokeWidth = 10,
   className,
 }: CooldownRingProps) {
+  const [now, setNow] = useState(initialNowMs);
   const [mounted, setMounted] = useState(false);
-
   useEffect(() => {
-    setMounted(true);
-  }, []);
+    if (!cooldownEndsAt) return;
+    const target = Date.parse(cooldownEndsAt);
+    let timer: ReturnType<typeof setTimeout>;
+    const update = () => {
+      const current = Date.now();
+      setMounted(true);
+      setNow(current);
+      if (current < target) timer = setTimeout(update, Math.min(60000, target - current));
+    };
+    timer = setTimeout(update, 0);
+    return () => clearTimeout(timer);
+  }, [cooldownEndsAt]);
 
   if (!cooldownEndsAt) {
     return (
       <div className={cn("flex flex-col items-center justify-center p-4 text-center", className)}>
-        <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mb-2">
+        <div className="w-16 h-16 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mb-2">
           <CheckCircle2 className="w-8 h-8" />
         </div>
-        <span className="text-sm font-bold text-emerald-700">Ready to Donate</span>
-        <span className="text-xs text-slate-500 mt-0.5">No active cooldown</span>
+        <span className="text-sm font-bold text-emerald-400">Ready to Donate</span>
+        <span className="text-xs text-neutral-400 mt-0.5">No active cooldown</span>
       </div>
     );
   }
 
-  const now = Date.now();
+  if (now === undefined) return <span>Checking cooldown…</span>;
   const targetDate = new Date(cooldownEndsAt).getTime();
   const diffMs = targetDate - now;
 
@@ -44,11 +56,11 @@ export function CooldownRing({
   if (isComplete) {
     return (
       <div className={cn("flex flex-col items-center justify-center p-4 text-center", className)}>
-        <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mb-2">
+        <div className="w-16 h-16 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mb-2">
           <CheckCircle2 className="w-8 h-8" />
         </div>
-        <span className="text-sm font-bold text-emerald-700">Cooldown Complete</span>
-        <span className="text-xs text-slate-500 mt-0.5">Eligible to donate blood</span>
+        <span className="text-sm font-bold text-emerald-400">Cooldown Complete</span>
+        <span className="text-xs text-neutral-400 mt-0.5">Eligible to donate blood</span>
       </div>
     );
   }
@@ -81,7 +93,7 @@ export function CooldownRing({
             r={radius}
             stroke="currentColor"
             strokeWidth={strokeWidth}
-            className="text-slate-100"
+            className="text-neutral-800"
             fill="transparent"
           />
           {/* Progress Arc */}
@@ -101,19 +113,19 @@ export function CooldownRing({
 
         {/* Center Label */}
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-3xl font-extrabold text-slate-900 tracking-tight leading-none">
+          <span className="text-3xl font-extrabold text-white tracking-tight leading-none">
             {remainingDays}
           </span>
-          <span className="text-[10px] uppercase font-bold text-slate-400 mt-1">Days Left</span>
+          <span className="text-[10px] uppercase font-bold text-neutral-400 mt-1">Days Left</span>
         </div>
       </div>
 
       <div className="mt-3 text-center">
-        <div className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+        <div className="inline-flex items-center gap-1 text-xs font-semibold text-amber-400 bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
           <ShieldAlert className="w-3.5 h-3.5" />
           <span>Active 90-Day Cooldown</span>
         </div>
-        <p className="text-[11px] text-slate-500 mt-1">Eligible on {formattedDate}</p>
+        <p className="text-[11px] text-neutral-400 mt-1">Eligible on {formattedDate}</p>
       </div>
     </div>
   );

@@ -26,23 +26,23 @@ export function StatCard({
   className,
 }: StatCardProps) {
   const accentClasses = {
-    brand: "bg-brand-50 text-brand-600 border-brand-100",
-    navy: "bg-navy-50 text-navy-800 border-navy-100",
-    emerald: "bg-emerald-50 text-emerald-600 border-emerald-100",
-    amber: "bg-amber-50 text-amber-600 border-amber-100",
+    brand: "bg-brand-500/15 text-brand-400 border-brand-500/30",
+    navy: "bg-neutral-800/80 text-neutral-200 border-neutral-700",
+    emerald: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+    amber: "bg-amber-500/15 text-amber-400 border-amber-500/30",
   };
 
   return (
     <div
       className={cn(
-        "relative bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm overflow-hidden flex flex-col justify-between hover:border-slate-300 transition-all",
+        "relative bg-[#0d0d10] rounded-xl border border-neutral-800/90 p-5 shadow-lg shadow-black/40 overflow-hidden flex flex-col justify-between hover:border-neutral-700 transition-all",
         className
       )}
     >
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{title}</p>
-          <p className="text-2xl lg:text-3xl font-extrabold text-slate-900 mt-1 tracking-tight">
+          <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400">{title}</p>
+          <p className="text-2xl lg:text-3xl font-extrabold text-white mt-1 tracking-tight">
             {value}
           </p>
         </div>
@@ -64,7 +64,7 @@ export function StatCard({
             <span
               className={cn(
                 "inline-flex items-center font-semibold",
-                trend.isPositive ? "text-emerald-600" : "text-red-600"
+                trend.isPositive ? "text-emerald-400" : "text-red-400"
               )}
             >
               {trend.isPositive ? (
@@ -75,7 +75,7 @@ export function StatCard({
               {trend.value}%
             </span>
           )}
-          {description && <span className="text-slate-500">{description}</span>}
+          {description && <span className="text-neutral-400">{description}</span>}
         </div>
       )}
     </div>

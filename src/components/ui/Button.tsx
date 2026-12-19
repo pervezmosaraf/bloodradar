@@ -27,17 +27,17 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      "inline-flex items-center justify-center font-medium rounded-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed select-none active:scale-[0.98]";
+      "inline-flex items-center justify-center font-medium rounded-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-black disabled:opacity-50 disabled:cursor-not-allowed select-none active:scale-[0.98]";
 
     const variantStyles = {
       primary:
         "bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 focus:ring-brand-500 shadow-sm shadow-brand-600/20",
       secondary:
-        "bg-navy-900 text-white hover:bg-navy-800 active:bg-navy-950 focus:ring-navy-500 shadow-sm",
+        "bg-neutral-900 text-white border border-neutral-800 hover:bg-neutral-800 active:bg-black focus:ring-neutral-500 shadow-sm",
       outline:
-        "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-400 focus:ring-brand-500",
+        "border border-neutral-700 bg-black/60 text-neutral-200 hover:bg-neutral-900 hover:border-neutral-600 focus:ring-brand-500",
       ghost:
-        "text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:ring-slate-400",
+        "text-neutral-300 hover:text-white hover:bg-neutral-900 focus:ring-neutral-600",
       danger:
         "bg-red-600 text-white hover:bg-red-700 active:bg-red-800 focus:ring-red-500 shadow-sm shadow-red-600/20",
       success:

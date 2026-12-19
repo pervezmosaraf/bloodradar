@@ -4,7 +4,7 @@ import { Activity, Heart, Shield, PhoneCall } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="bg-navy-950 text-slate-300 border-t border-navy-900">
+    <footer className="bg-black text-neutral-300 border-t border-neutral-800/90">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
           {/* Brand Info */}
@@ -17,11 +17,11 @@ export function Footer() {
                 Blood<span className="text-brand-500">Radar</span>
               </span>
             </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-neutral-400 leading-relaxed">
               Automated cascading geolocation emergency blood response network. Connecting patients with verified proximate donors across Dhaka.
             </p>
-            <div className="pt-2 text-[11px] text-slate-500 border-t border-navy-900">
-              <p className="font-semibold text-slate-400">CSE 3292 — Website Development</p>
+            <div className="pt-2 text-[11px] text-neutral-500 border-t border-neutral-800">
+              <p className="font-semibold text-neutral-400">CSE 3292 — Website Development</p>
               <p>Team: Digital Pioneers</p>
             </div>
           </div>
@@ -52,7 +52,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/design-system" className="hover:text-white transition-colors text-slate-400">
+                <Link href="/design-system" className="hover:text-white transition-colors text-neutral-400">
                   Design System Sandbox
                 </Link>
               </li>
@@ -62,7 +62,7 @@ export function Footer() {
           {/* Core Features */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-white">4 Differentiators</h4>
-            <ul className="space-y-2 text-xs text-slate-400">
+            <ul className="space-y-2 text-xs text-neutral-400">
               <li className="flex items-center gap-2">
                 <span className="w-1 h-1 rounded-full bg-brand-500" />
                 Cascading Radius (3km → 5km → 10km)
@@ -85,16 +85,16 @@ export function Footer() {
           {/* Emergency Helpline & Legal */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-white">Urgent Assistance</h4>
-            <div className="p-3 rounded-lg bg-navy-900 border border-navy-800 space-y-1">
+            <div className="p-3 rounded-lg bg-[#0d0d10] border border-neutral-800 space-y-1">
               <div className="flex items-center gap-2 text-xs font-bold text-white">
                 <PhoneCall className="w-3.5 h-3.5 text-brand-400" />
                 <span>Bangladesh Emergency: 999</span>
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-neutral-400">
                 In critical clinical scenarios, always notify emergency services first.
               </p>
             </div>
-            <div className="flex items-center gap-2 text-xs text-slate-400">
+            <div className="flex items-center gap-2 text-xs text-neutral-400">
               <Shield className="w-3.5 h-3.5 text-emerald-400" />
               <span>Strict Privacy: GPS Coordinates Hidden</span>
             </div>
@@ -102,11 +102,11 @@ export function Footer() {
         </div>
 
         {/* Disclaimer Banner */}
-        <div className="pt-6 border-t border-navy-900/80 text-[11px] text-slate-400 text-center leading-relaxed">
+        <div className="pt-6 border-t border-neutral-800/80 text-[11px] text-neutral-400 text-center leading-relaxed">
           <p>
-            <strong className="text-slate-300">Medical Notice:</strong> BloodRadar is an algorithmic proximity matching and communication platform. It does not replace clinical screening. Compatibility, cross-matching, infectious screening, and final clinical eligibility must always be confirmed on-site by certified medical personnel before transfusion.
+            <strong className="text-neutral-300">Medical Notice:</strong> BloodRadar is an algorithmic proximity matching and communication platform. It does not replace clinical screening. Compatibility, cross-matching, infectious screening, and final clinical eligibility must always be confirmed on-site by certified medical personnel before transfusion.
           </p>
-          <p className="mt-2 text-slate-400">
+          <p className="mt-2 text-neutral-500">
             &copy; {new Date().getFullYear()} BloodRadar (Digital Pioneers). Academic project for CSE 3292.
           </p>
         </div>

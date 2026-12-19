@@ -1,0 +1,17 @@
+.env*
+**/.env*
+*.pem
+*.key
+*.dump
+*.backup
+*.sql*
+backups/
+coverage/
+tests/
+scripts/
+docs/
+/supabase/
+*.log
+*.md
+node_modules/
+.next/

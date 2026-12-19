@@ -52,7 +52,7 @@ export function Modal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -60,21 +60,21 @@ export function Modal({
       {/* Modal Dialog */}
       <div
         className={cn(
-          "relative w-full rounded-2xl bg-white shadow-2xl border border-slate-200/80 overflow-hidden z-10 transition-all transform",
+          "relative w-full rounded-2xl bg-[#0d0d10] shadow-2xl border border-neutral-800 overflow-hidden z-10 transition-all transform",
           sizeClasses[size]
         )}
         role="dialog"
         aria-modal="true"
       >
         {/* Header */}
-        <div className="flex items-start justify-between px-6 pt-6 pb-4 border-b border-slate-100">
+        <div className="flex items-start justify-between px-6 pt-6 pb-4 border-b border-neutral-800">
           <div>
-            {title && <h3 className="text-lg font-bold text-slate-900">{title}</h3>}
-            {description && <p className="text-xs text-slate-500 mt-1">{description}</p>}
+            {title && <h3 className="text-lg font-bold text-white">{title}</h3>}
+            {description && <p className="text-xs text-neutral-400 mt-1">{description}</p>}
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+            className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-800 hover:text-white transition-colors"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -82,11 +82,11 @@ export function Modal({
         </div>
 
         {/* Content */}
-        <div className="px-6 py-5 max-h-[75vh] overflow-y-auto">{children}</div>
+        <div className="px-6 py-5 max-h-[75vh] overflow-y-auto text-neutral-200">{children}</div>
 
         {/* Footer */}
         {footer && (
-          <div className="flex items-center justify-end gap-3 px-6 py-4 bg-slate-50 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-3 px-6 py-4 bg-black/60 border-t border-neutral-800">
             {footer}
           </div>
         )}
