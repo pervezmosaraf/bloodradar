@@ -81,7 +81,9 @@ function FindDonorsContent() {
 
       if (rpcError) {
         setError(
-          `Donor search is currently unavailable. Please try again shortly.`
+          rpcError.code === "PT429"
+            ? "Search limit reached. Please wait one minute before searching again."
+            : "Donor search is currently unavailable. Please try again shortly."
         );
         setResults([]);
       } else {

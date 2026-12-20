@@ -55,6 +55,7 @@ done
 "${sql[@]}" -f supabase/migrations/20261220000001_phase9_confirmation.sql
 "${sql[@]}" -f supabase/migrations/20261220000002_phase10_inbox.sql
 "${sql[@]}" -f supabase/migrations/20261220000003_phase11_admin.sql
+"${sql[@]}" -f supabase/migrations/20261220000004_phase12_search_limit.sql
 "${sql[@]}" -f tests/phase8-fixtures.sql
 run_as() {
   local actor="00000000-0000-4000-8000-$(printf '%012d' "$1")"
@@ -152,3 +153,5 @@ source tests/phase9.sh
 source tests/phase10.sh
 
 source tests/phase11.sh
+
+source tests/phase12.sh
