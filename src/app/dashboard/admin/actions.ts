@@ -1,0 +1,36 @@
+"use server";
+
+import { requireDashboardRole } from "@/lib/auth/server";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { z } from "zod";
+
+export type Overview = {
+  test: boolean; profiles: number; suspended: number; active: number; flagged: number;
+  worker: null | { time: string; result: string; errors: number; expanded: number; expired: number };
+  users: { id: string; role: string; enabled: boolean; managed: boolean }[];
+  requests: { id: string; requester_id: string; status: string; stage: number; deadline: string;
+    review: string; commitments: number; capacity: number }[];
+  logs: { id: string; admin_id: string | null; target_id: string; action: string; reason: string; created_at: string }[];
+};
+
+export async function overview(page: number, filter: string): Promise<Overview | null> {
+  await requireDashboardRole(["admin"]);
+  if (!Number.isInteger(page) || page < 0 || page > 100000 ||
+      typeof filter !== "string" || !/^[0-9a-f-]{0,36}$/.test(filter)) return null;
+  const db = await createServerSupabaseClient();
+  const { data, error } = await db.rpc("admin_overview", { p_page: page, p_filter: filter });
+  return error ? null : data;
+}
+
+export async function moderate(id: string, action: string, reason: string): Promise<string> {
+  await requireDashboardRole(["admin"]);
+  const parsed = z.object({
+    p_target: z.string().uuid(),
+    p_action: z.enum(["flag", "review", "suspend", "reactivate"]),
+    p_reason: z.enum(["safety", "duplicate", "policy", "verified", "resolved"]),
+  }).safeParse({ p_target: id, p_action: action, p_reason: reason });
+  if (!parsed.success) return "invalid";
+  const db = await createServerSupabaseClient();
+  const { data, error } = await db.rpc("admin_action", parsed.data);
+  return error ? "failed" : data;
+}

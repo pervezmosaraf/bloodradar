@@ -38,6 +38,7 @@ CREATE SCHEMA extensions;
 CREATE EXTENSION postgis WITH SCHEMA extensions;
 CREATE EXTENSION pgcrypto WITH SCHEMA extensions;
 CREATE SCHEMA auth;
+GRANT USAGE ON SCHEMA auth TO authenticated,anon;
 CREATE TABLE auth.users(id uuid PRIMARY KEY, email text, raw_user_meta_data jsonb);
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
   $$SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
@@ -53,6 +54,7 @@ done
 "${sql[@]}" -f supabase/migrations/20261219000001_phase8_acceptance.sql
 "${sql[@]}" -f supabase/migrations/20261220000001_phase9_confirmation.sql
 "${sql[@]}" -f supabase/migrations/20261220000002_phase10_inbox.sql
+"${sql[@]}" -f supabase/migrations/20261220000003_phase11_admin.sql
 "${sql[@]}" -f tests/phase8-fixtures.sql
 run_as() {
   local actor="00000000-0000-4000-8000-$(printf '%012d' "$1")"
@@ -96,6 +98,8 @@ check "$(sort "$tmp/a" "$tmp/b"|xargs)" 'accepted busy'
 if [[ "$(cat "$tmp/a")" == busy ]];then
   run_as 2 "SELECT status FROM public.cancel_blood_request('$second')"
   check "$(respond 3 "$multi" accept)" accepted
+else
+  check "$(run_as 2 "SELECT status FROM public.cancel_blood_request('$second')")" cancelled
 fi
 check "$(status "$multi")" open
 check "$(respond 4 "$multi" decline)" declined
@@ -146,3 +150,5 @@ echo 'PASS: deadline checked after lock wait'
 source tests/phase9.sh
 
 source tests/phase10.sh
+
+source tests/phase11.sh
