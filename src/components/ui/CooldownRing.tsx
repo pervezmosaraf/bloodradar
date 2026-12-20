@@ -20,14 +20,12 @@ export function CooldownRing({
   className,
 }: CooldownRingProps) {
   const [now, setNow] = useState(initialNowMs);
-  const [mounted, setMounted] = useState(false);
   useEffect(() => {
     if (!cooldownEndsAt) return;
     const target = Date.parse(cooldownEndsAt);
     let timer: ReturnType<typeof setTimeout>;
     const update = () => {
       const current = Date.now();
-      setMounted(true);
       setNow(current);
       if (current < target) timer = setTimeout(update, Math.min(60000, target - current));
     };
@@ -41,8 +39,8 @@ export function CooldownRing({
         <div className="w-16 h-16 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mb-2">
           <CheckCircle2 className="w-8 h-8" />
         </div>
-        <span className="text-sm font-bold text-emerald-400">Ready to Donate</span>
-        <span className="text-xs text-neutral-400 mt-0.5">No active cooldown</span>
+        <span className="text-sm font-bold text-emerald-400">No active cooldown</span>
+        <span className="text-xs text-neutral-400 mt-0.5">Hospital screening required</span>
       </div>
     );
   }
@@ -60,7 +58,7 @@ export function CooldownRing({
           <CheckCircle2 className="w-8 h-8" />
         </div>
         <span className="text-sm font-bold text-emerald-400">Cooldown Complete</span>
-        <span className="text-xs text-neutral-400 mt-0.5">Eligible to donate blood</span>
+        <span className="text-xs text-neutral-400 mt-0.5">Hospital screening required</span>
       </div>
     );
   }
@@ -74,13 +72,9 @@ export function CooldownRing({
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (percentage / 100) * circumference;
 
-  const formattedDate = mounted
-    ? new Date(cooldownEndsAt).toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      })
-    : "90 days";
+  const formattedDate = new Date(cooldownEndsAt).toLocaleString("en-GB", {
+    timeZone: "Asia/Dhaka", dateStyle: "medium", timeStyle: "short",
+  });
 
   return (
     <div className={cn("flex flex-col items-center justify-center", className)}>
@@ -125,7 +119,7 @@ export function CooldownRing({
           <ShieldAlert className="w-3.5 h-3.5" />
           <span>Active 90-Day Cooldown</span>
         </div>
-        <p className="text-[11px] text-neutral-400 mt-1">Eligible on {formattedDate}</p>
+        <p className="text-[11px] text-neutral-400 mt-1">Ends {formattedDate} Dhaka time</p>
       </div>
     </div>
   );

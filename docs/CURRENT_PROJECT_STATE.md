@@ -1,0 +1,28 @@
+# BloodRadar project state
+
+Final audit on 20 December 2026, Dhaka time. Use Git history for the exact release SHA. The public alias is [bloodradar-tau.vercel.app](https://bloodradar-tau.vercel.app).
+
+| Phase | Implementation and evidence |
+| --- | --- |
+| 01–04 | Architecture, UI, Supabase integration and connectivity. Live statistics available. |
+| 05–07 | Login, registration, emergency posting, stages, deadlines and automation. Standalone donor submission, explicit map pin and repeat login verified in a browser. |
+| 08–09 | Single and multi-place locking, withdrawal, cancellation, report, confirmation and cooldown. Local races and earlier hosted workflows passed. |
+| 10–11 | Private inbox and audited admin actions. Browser verification covered read actions, flags, suspension, login denial and restoration. Temporary admin removed. |
+| 12 | Access checks, server-controlled roles, redirect checks, privacy review and rolling 30-search limit. Live search returned HTTP 429 on search 31 and recovered. |
+| 13–14 | Production release via GitHub main and Vercel, reproducible local regression suite, operating instructions and handover. |
+
+## Final audit findings
+
+The previously deployed map fix was 2ff9b3e. At the audit snapshot, production had five profiles including two preserved test profiles, three donors, no live requests or slots and no active admins. Demo mode was off. The hour ending at 16:10 UTC included 60 successful cron runs, 60 completed worker runs and zero worker failures. Ten test audit entries were retained from earlier exercises. These are observations, not permanent expectations.
+
+Corrected stale setup instructions, missing maintenance command targets, false expectations of anonymous private-table access, missing local database prerequisites and misleading single-donor copy. Donors can pause and resume new alerts. The database continues to reject enabling availability during cooldown. The cooldown component shows Dhaka time and does not imply hospital clearance. No production schema or schedule change was needed for these corrections.
+
+## Outstanding operational choices
+
+- There is no standing admin. The owner must designate one if administrative access is needed.
+- The historical Phase 06 archive matched the recorded checksum. This is not a current recovery point. Verify current backup coverage and rehearse restoration separately before schema changes.
+- The public search uses approximate distances, ephemeral references and an IP quota. Sparse results can still indicate approximate areas. People behind one gateway share a quota. In-app notices do not provide SMS or email delivery.
+- Existing signups have used automatic email confirmation. Do not treat a signup email as proof of identity. Verify the provider configuration before changing that policy.
+- Verification covers functional and access requirements, not a third-party security assessment or clinical validation. No claim of uninterrupted future scheduler operation is implied.
+
+See [handover](../HANDOVER.md) for the release process and recovery boundaries.

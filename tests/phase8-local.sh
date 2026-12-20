@@ -46,9 +46,7 @@ CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS
   $$SELECT current_setting('request.jwt.claim.role',true)$$;
 SELECT current_setting('server_version') AS postgres, extensions.postgis_lib_version() AS postgis;
 SQL
-base="${BR_SCHEMA_ROOT:-$PWD}"
-for m in "$base"/supabase/migrations/2026111500000[2-5]_*.sql "$base"/supabase/migrations/20261116000001_*.sql \
-         "$base"/supabase/migrations/2026121600000[12]_*.sql "$base"/supabase/migrations/20261217000001_*.sql; do
+for m in supabase/migrations/2026111500000[2-5]_*.sql tests/phase7-baseline.sql; do
   "${sql[@]}" -f "$m" >/dev/null
 done
 "${sql[@]}" -f supabase/migrations/20261219000001_phase8_acceptance.sql

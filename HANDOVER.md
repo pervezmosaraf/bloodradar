@@ -1,0 +1,29 @@
+# BloodRadar handover
+
+[Current status](docs/CURRENT_PROJECT_STATE.md) · [Public application](https://bloodradar-tau.vercel.app) · [Source](https://github.com/pervezmosaraf/bloodradar)
+
+## Ownership and release
+
+The production branch is main. The approved Supabase project is already populated. There is no permanent administrator. Creating one requires the owner's choice of a verified identity. Never promote an account solely on the basis of its email address. The owner retains a separate working snapshot, original migration history and maintenance toolkit. Compare the snapshot before synchronizing. Never overwrite a divergent file.
+
+## Runtime
+
+Next.js App Router uses Supabase Auth, PostgreSQL, PostGIS and a one-minute pg_cron job. The browser needs only the public origin and publishable key. Server actions use session cookies. Vercel production preflight also checks BLOODRADAR_PRODUCTION_PROJECT_REF. Keep privileged maintenance credentials outside the application. GitHub commits trigger automatic production builds. Verify public redirects, registration, search, dashboard roles and a non-sensitive aggregate baseline after release.
+
+## Workflow
+
+1. Register a requester or donor. A donor must select a coverage point. Recent donation pauses availability. The dropdown and map are preliminary matching aids.
+2. A requester submits a hospital location, group, deadline and capacity. Search progresses from 3 to 5 to 10 km. Worker retries and expiration use server time.
+3. [Commitments](docs/PHASE_08.md) lock at one donor in single mode or units requested otherwise. A donor cannot hold two active places. Before a donation report, withdrawal can reopen a place. Requesters can cancel locked requests.
+4. [Donation confirmation](docs/PHASE_09.md) records one unit only after both participants confirm. Availability pauses and the configured cooldown starts. The donor chooses when to resume after cooldown. Existing commitments survive a pause. Clinical clearance remains with the hospital.
+5. [Inbox](docs/PHASE_10.md) events stay inside the app. [Administration](docs/PHASE_11.md) supports review, flagging, suspension, reactivation, audit and worker monitoring. [Security](docs/PHASE_12.md) covers role checks, search limits and test scope.
+
+## Maintenance and recovery
+
+Run the checks in README.md. The read-only API check does not modify data or invoke a worker. Local SQL tests run in a temporary socket-only PostgreSQL cluster. The original hosted history predates this Git checkout. Do not infer database migration state from filenames. The production schedule is already active. See [database notes](supabase/migrations/README.md).
+
+If an application release fails, inspect the deployment logs and compare the prior known-good SHA and schema compatibility before an authorized rollback. A Vercel rollback does not undo SQL. Before future schema work, verify a current protected backup and rehearse restore on an isolated target. Never restore the historical Phase 06 dump over live data. If credentials are exposed, obtain rotation approval, replace and verify before revocation. Keep all evidence free of secrets.
+
+## Verification boundaries
+
+Production tests must use authorized synthetic identities and isolate alerts. Check exact ownership before cleanup. Preserve audit records. Never test on an existing user's account. Do not replay the old Phase 07 runners. Their original development project became production. The historical course documents predate subsequent releases and are not operating instructions.

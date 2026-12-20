@@ -1,3 +1,5 @@
+> Historical design or test notes. Use [current project state](CURRENT_PROJECT_STATE.md) and [handover](../HANDOVER.md) for release status, commands and safety rules. Do not execute historical setup or deployment steps.
+
 # BloodRadar — Test Plan & Execution Report
 
 **Course:** CSE 3292 – Website Development  

@@ -8,10 +8,10 @@
     "start": "next start",
     "lint": "eslint src",
     "test": "tsx --test tests/phase1-verification.test.ts tests/phase7-cleanup.test.ts tests/release.test.mjs && tsx scripts/verify-auth-flow.ts",
-    "health:check": "powershell -ExecutionPolicy Bypass -File scripts/maintenance/diagnose.ps1",
-    "health:database": "npx tsx scripts/maintenance/verify-project.ts",
-    "health:repair": "powershell -ExecutionPolicy Bypass -File scripts/maintenance/repair.ps1 -DryRun",
-    "health:test": "powershell -ExecutionPolicy Bypass -File scripts/maintenance/run-tests.ps1"
+    "health:check": "npm run health:database && npm run health:test",
+    "health:database": "tsx scripts/test-db-connection.ts",
+    "health:test": "npm test && npm run lint && npm run build",
+    "test:database": "bash tests/phase8-local.sh"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",

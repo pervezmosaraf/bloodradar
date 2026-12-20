@@ -51,7 +51,7 @@ export default async function HomePage() {
               </h1>
 
               <p className="text-neutral-300 text-sm sm:text-base lg:text-lg leading-relaxed max-w-xl">
-                When an emergency strikes, BloodRadar automatically finds and alerts eligible blood donors near the hospital in expanding stages. Once a donor accepts, the request instantly locks to prevent double-booking.
+                When an emergency strikes, BloodRadar automatically finds and alerts eligible blood donors near the hospital in expanding stages. The request locks when all donor places are filled.
               </p>
 
               <div className="pt-2 flex flex-wrap items-center gap-3.5">
@@ -176,12 +176,12 @@ export default async function HomePage() {
                 </div>
                 <h3 className="text-lg font-bold text-white">Donor Accepts & Locks</h3>
                 <p className="text-sm text-neutral-400 leading-relaxed">
-                  As soon as a donor accepts, the request instantly locks to prevent double-booking. Other donors are notified that the need is filled.
+                  A single-donor request locks after one acceptance. For multiple donors, each acceptance fills one place until the requested number is reached.
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-neutral-800 flex items-center gap-2 text-xs font-semibold text-neutral-400">
                 <Lock className="w-4 h-4 text-emerald-400" />
-                <span>Instant lock & contact reveal</span>
+                <span>Contact shared on acceptance</span>
               </div>
             </div>
           </div>

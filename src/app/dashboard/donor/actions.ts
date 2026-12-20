@@ -1,5 +1,6 @@
 "use server";
 
+import { requireDashboardRole } from "@/lib/auth/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { fetchDonorAlertsForUser, FetchDonorAlertsResult } from "@/lib/services/donorAlerts";
 
@@ -82,4 +83,18 @@ export async function respondToRequest(requestId: string, action: "accept" | "wi
     return "Could not confirm your response. Refresh to check the current status.";
   }
   return outcomes[data as keyof typeof outcomes];
+}
+
+export async function setBroadcastAvailability(available: boolean): Promise<boolean> {
+  if (typeof available !== "boolean") return false;
+  const auth = await requireDashboardRole(["donor"]);
+  const db = await createServerSupabaseClient();
+  // RLS and the cooldown trigger also apply to this session-bound update.
+  const { data, error } = await db.from("donors")
+    .update({ is_available: available })
+    .eq("profile_id", auth.userId)
+    .eq("is_demo", false)
+    .select("is_available")
+    .single();
+  return !error && data?.is_available === available;
 }

@@ -38,3 +38,13 @@ next9=$(run_as 2 "SELECT request_id FROM public.create_emergency_request('Next p
 check "$(respond 7 "$next9" accept)" unavailable
 check "$(run_as 2 "SELECT status FROM public.cancel_blood_request('$next9')")" cancelled
 echo 'PASS: single donor three units, one history unit, no cooldown match'
+
+availability() {
+  run_as "$1" "UPDATE public.donors SET is_available=$2 WHERE profile_id=auth.uid() RETURNING is_available"
+}
+check "$(availability 6 false)" f
+check "$(availability 6 true)" t
+if availability 7 true 2>/dev/null; then echo 'Unexpected cooldown bypass'; exit 1; fi
+check "$(run_as 2 'UPDATE public.donors SET is_available=false RETURNING id')" ''
+check "$(run_as 6 "UPDATE public.donors SET is_available=false WHERE profile_id<>auth.uid() RETURNING id")" ''
+echo 'PASS: owner pause and resume, cooldown and cross-account checks'

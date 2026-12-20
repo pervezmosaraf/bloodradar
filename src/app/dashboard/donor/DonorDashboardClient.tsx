@@ -18,7 +18,7 @@ import { CountdownTimer } from "@/components/ui/CountdownTimer";
 import { useVisiblePolling } from "@/lib/hooks/useVisiblePolling";
 import { DonorEmergencyAlert } from "@/lib/services/donorAlerts";
 import { ResponseControls } from "./ResponseControls";
-import { getDonorAlertsAction, respondToRequest } from "./actions";
+import { getDonorAlertsAction, respondToRequest, setBroadcastAvailability } from "./actions";
 import { UserRole } from "@/types/database.types";
 import {
   Heart,
@@ -149,6 +149,24 @@ export function DonorDashboardClient({
     onPoll: pollDonorAlerts,
   });
 
+  const [savingAvailability, setSavingAvailability] = useState(false);
+  const [availabilityError, setAvailabilityError] = useState(false);
+  async function changeAvailability() {
+    if (!donorProfile || savingAvailability) return;
+    setSavingAvailability(true);
+    setAvailabilityError(false);
+    try {
+      if (await setBroadcastAvailability(!donorProfile.is_available)) {
+        window.location.reload();
+        return;
+      }
+    } catch {
+      // A lost response can follow a successful write.
+    }
+    setAvailabilityError(true);
+    setSavingAvailability(false);
+  }
+
   const [responding, setResponding] = useState(false);
   const [responseNotice, setResponseNotice] = useState("");
   async function handleResponse(id: string, action: Parameters<typeof respondToRequest>[1]) {
@@ -212,7 +230,7 @@ export function DonorDashboardClient({
             </div>
             <p className="text-xs sm:text-sm text-neutral-400">
               {donorProfile
-                ? "Your registered coverage is actively monitored for 3 km to 10 km cascading emergency alerts."
+                ? "Manage nearby alerts, commitments and donation history."
                 : "Complete your donor registration details to activate emergency proximity broadcasts."}
             </p>
           </div>
@@ -329,6 +347,17 @@ export function DonorDashboardClient({
                     </Badge>
                   </div>
 
+                  {remainingCooldownDays > 0 ? (
+                    <p className="text-xs text-neutral-400">Return here after cooldown to resume new alerts.</p>
+                  ) : (
+                    <>
+                      <Button type="button" variant="outline" disabled={savingAvailability} onClick={changeAvailability}>
+                        {savingAvailability ? "Saving…" : donorProfile.is_available ? "Pause new alerts" : "Resume new alerts"}
+                      </Button>
+                      <p className="text-xs text-neutral-400">Changing availability keeps existing commitments in place.</p>
+                    </>
+                  )}
+                  {availabilityError && <p role="alert">Could not verify availability. Refresh to check your status.</p>}
                   <div className="text-xs text-neutral-400 space-y-1.5 leading-relaxed">
                     <p className="flex items-start gap-1.5">
                       <MapPin className="w-3.5 h-3.5 text-brand-400 shrink-0 mt-0.5" />
