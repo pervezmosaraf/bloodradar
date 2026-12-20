@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -63,7 +63,8 @@ export default function BecomeADonorPage() {
     disclaimerAccepted: false,
   });
 
-  const [hasSelectedLocation, setHasSelectedLocation] = useState(false);
+  const coverageSection = useRef<HTMLDivElement>(null);
+  const hasSelectedLocation = formData.latitude !== 0 && formData.longitude !== 0;
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -84,7 +85,6 @@ export default function BecomeADonorPage() {
 
   const handleLocationChange = (lat: number, lng: number) => {
     setFormData((prev) => ({ ...prev, latitude: lat, longitude: lng }));
-    setHasSelectedLocation(true);
     if (fieldErrors.latitude || fieldErrors.longitude) {
       setFieldErrors((prev) => {
         const next = { ...prev };
@@ -105,7 +105,8 @@ export default function BecomeADonorPage() {
     if (isMissingSupabase) return;
 
     // 1. Check location selection first
-    if (!hasSelectedLocation || formData.latitude === 0 || formData.longitude === 0) {
+    if (!hasSelectedLocation) {
+      coverageSection.current?.scrollIntoView({ block: "center" });
       setFieldErrors((prev) => ({
         ...prev,
         latitude: "Please select your location on the map by clicking or using GPS.",
@@ -401,14 +402,15 @@ export default function BecomeADonorPage() {
                 </div>
 
                 {/* Section 3: Interactive Map Location Picker */}
-                <div className="space-y-4">
+                <div ref={coverageSection} className="space-y-4">
                   <h3 className="font-bold uppercase tracking-wider text-xs border-b border-neutral-800 pb-1.5 text-neutral-400">
                     3. Proximity Location (Required)
                   </h3>
 
                   <LocationPickerMap
-                    initialLat={formData.latitude || 23.8103}
-                    initialLng={formData.longitude || 90.4125}
+                    initialLat={hasSelectedLocation ? formData.latitude : undefined}
+                    initialLng={hasSelectedLocation ? formData.longitude : undefined}
+                    description="Tap the map to place your coverage pin, drag it to adjust, or use your current location."
                     onChange={handleLocationChange}
                     error={fieldErrors.latitude || fieldErrors.longitude}
                   />
