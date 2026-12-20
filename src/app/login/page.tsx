@@ -70,11 +70,17 @@ export default function LoginPage() {
       // Query user role from profiles table
       const { data: profile } = await supabase
         .from("profiles")
-        .select("role")
+        .select("role, is_active")
         .eq("id", user.id)
         .maybeSingle();
 
-      const userRole = profile?.role || "requester";
+      if (!profile?.is_active || !["admin", "donor", "requester"].includes(profile.role)) {
+        await supabase.auth.signOut({ scope: "local" });
+        setError("Unable to verify an active account. Please retry or contact support.");
+        setIsSubmitting(false);
+        return;
+      }
+      const userRole = profile.role;
 
       // Role-based redirect
       if (userRole === "donor") {

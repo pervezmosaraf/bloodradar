@@ -33,31 +33,34 @@ export function Navbar({ user: propUser, onSignOut: propSignOut }: NavbarProps) 
     if (propUser !== undefined) return;
 
     let isMounted = true;
+    let version = 0;
 
     // Auto-detect session from Supabase client
     async function checkAuth() {
+      const current = ++version;
       try {
         const { data: authData } = await supabase.auth.getUser();
-        if (!isMounted) return;
+        if (!isMounted || current !== version) return;
 
         if (authData?.user) {
-          const userMeta = authData.user.user_metadata || {};
-
           // Query profile for role confirmation (.maybeSingle avoids 406 on missing row)
           const { data: profile } = await supabase
             .from("profiles")
-            .select("full_name, role")
+            .select("full_name, role, is_active")
             .eq("id", authData.user.id)
             .maybeSingle();
 
-          if (!isMounted) return;
+          if (!isMounted || current !== version) return;
 
+          if (!profile?.is_active || !["admin", "donor", "requester"].includes(profile.role)) {
+            setActiveUser(null);
+            return;
+          }
           setActiveUser({
             email: authData.user.email || "",
-            role: (profile?.role || userMeta.role || "requester") as "donor" | "requester" | "admin",
+            role: profile.role,
             fullName:
               profile?.full_name ||
-              userMeta.full_name ||
               authData.user.email?.split("@")[0] ||
               "User",
           });
@@ -65,7 +68,7 @@ export function Navbar({ user: propUser, onSignOut: propSignOut }: NavbarProps) 
           setActiveUser(null);
         }
       } catch {
-        if (isMounted) setActiveUser(null);
+        if (isMounted && current === version) setActiveUser(null);
       }
     }
 
@@ -75,6 +78,7 @@ export function Navbar({ user: propUser, onSignOut: propSignOut }: NavbarProps) 
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "INITIAL_SESSION") return;
       if (event === "SIGNED_OUT" || !session?.user) {
+        version++;
         setActiveUser(null);
         return;
       }

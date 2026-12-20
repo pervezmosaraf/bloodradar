@@ -162,7 +162,7 @@ export default function BecomeADonorPage() {
             authError.status === 422
           ) {
             setFormError(
-              "This email is already registered. If you already have a requester account, please sign in first to become a donor from your account."
+              "This email is already registered. Sign in to your existing account or contact support for help."
             );
           } else if (authError.message.toLowerCase().includes("fetch failed") || authError.message.toLowerCase().includes("failed to fetch")) {
             setFormError("We couldn’t connect. Check your internet connection and try again.");
