@@ -1,5 +1,8 @@
 "use client";
 
+import { DonationPanel } from "../DonationPanel";
+import { type Donation, donationProgress } from "../donations";
+
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/navigation/Navbar";
@@ -42,6 +45,7 @@ export interface DonorRecord {
 }
 
 export interface DonorDashboardClientProps {
+  initialProgress: Donation[] | null;
   initialNowMs: number;
   user: {
     email: string;
@@ -79,6 +83,7 @@ function getUrgencyBadge(deadlineIso: string, nowMs: number) {
 }
 
 export function DonorDashboardClient({
+  initialProgress,
   initialNowMs,
   user,
   donorProfile,
@@ -92,6 +97,7 @@ export function DonorDashboardClient({
   const [alertsError, setAlertsError] = useState<string | null>(initialAlertsError);
   const [mounted, setMounted] = useState(false);
   // The first client render must match the server even across a second or deadline.
+  const [progress, setProgress] = useState(initialProgress);
   const [nowMs, setNowMs] = useState(initialNowMs);
 
   useEffect(() => {
@@ -119,6 +125,7 @@ export function DonorDashboardClient({
         return false;
       }
       setAlerts(result.alerts);
+      setProgress(await donationProgress());
       setCompletedCount(result.completedDonationsCount);
       setAlertsError(null);
       setNowMs(Date.now());
@@ -166,8 +173,9 @@ export function DonorDashboardClient({
 
   // Calculate cooldown days remaining only when a confirmed donor record exists
   let remainingCooldownDays = 0;
-  if (donorProfile?.cooldown_ends_at) {
-    const diff = new Date(donorProfile.cooldown_ends_at).getTime() - nowMs;
+  const cooldown = progress?.find(row => row.cooldown_until)?.cooldown_until ?? donorProfile?.cooldown_ends_at;
+  if (cooldown) {
+    const diff = new Date(cooldown).getTime() - nowMs;
     if (diff > 0) {
       remainingCooldownDays = Math.ceil(diff / (1000 * 60 * 60 * 24));
     }
@@ -178,6 +186,7 @@ export function DonorDashboardClient({
       <Navbar user={user} />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 [overflow-wrap:anywhere]">
+        <DonationPanel rows={progress} donor={true} />
         {/* Welcome Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0d0d10] p-6 rounded-2xl border border-neutral-800 shadow-lg">
           <div className="space-y-1">
@@ -263,14 +272,14 @@ export function DonorDashboardClient({
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2">
                     <Activity className="w-4 h-4 text-brand-500" />
-                    90-Day Medical Cooldown
+                    Donation cooldown
                   </CardTitle>
                   <CardDescription>
                     Enforces medical safety between whole blood donations.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col items-center justify-center pt-2 pb-6">
-                  <CooldownRing initialNowMs={initialNowMs} cooldownEndsAt={donorProfile.cooldown_ends_at} size={150} />
+                  <CooldownRing initialNowMs={initialNowMs} cooldownEndsAt={cooldown ?? null} size={150} />
                 </CardContent>
               </Card>
 
@@ -528,7 +537,7 @@ export function DonorDashboardClient({
                           </div>
                         </div>
 
-                        <ResponseControls alert={alert} pending={responding || isRefreshing}
+                        <ResponseControls reported={!!progress?.some(row => row.request_id === alert.request_id && row.reported_at)} alert={alert} pending={responding || isRefreshing}
                           busy={activeAlerts.some((item) => item.response_status === "accepted")}
                           onSubmit={handleResponse} />
                         <div className="pt-2 border-t border-neutral-900 flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-500">

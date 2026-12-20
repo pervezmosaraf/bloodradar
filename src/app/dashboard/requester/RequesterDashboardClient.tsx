@@ -1,5 +1,8 @@
 "use client";
 
+import { DonationPanel } from "../DonationPanel";
+import { type Donation, donationProgress } from "../donations";
+
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/navigation/Navbar";
@@ -36,6 +39,7 @@ import {
 type StatusFilter = "all" | "active" | "completed" | "cancelled" | "expired";
 
 export interface RequesterDashboardClientProps {
+  initialProgress: Donation[] | null;
   initialNowMs: number;
   user: {
     email: string;
@@ -80,6 +84,7 @@ function formatTimestamp(isoString: string, mounted: boolean): string {
 }
 
 export function RequesterDashboardClient({
+  initialProgress,
   initialNowMs,
   user,
   initialRequests,
@@ -91,6 +96,7 @@ export function RequesterDashboardClient({
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [mounted, setMounted] = useState(false);
   // The first client render must match the server even across a second or deadline.
+  const [progress, setProgress] = useState(initialProgress);
   const [nowMs, setNowMs] = useState(initialNowMs);
 
   const [showCreatedBanner, setShowCreatedBanner] = useState(Boolean(newlyCreatedId));
@@ -128,6 +134,7 @@ export function RequesterDashboardClient({
         return false;
       }
       setRequests(result.requests);
+      setProgress(await donationProgress());
       setLoadError(null);
       setNowMs(Date.now());
       return true;
@@ -218,6 +225,7 @@ export function RequesterDashboardClient({
       <Navbar user={user} />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 [overflow-wrap:anywhere]">
+        <DonationPanel rows={progress} donor={false} />
         {/* Welcome Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0d0d10] p-6 rounded-2xl border border-neutral-800 shadow-lg">
           <div className="space-y-1">

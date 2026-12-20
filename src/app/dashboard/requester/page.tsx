@@ -1,3 +1,4 @@
+import { donationProgress } from "../donations";
 import React from "react";
 import { requireDashboardRole } from "@/lib/auth/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -18,6 +19,7 @@ export default async function RequesterDashboardPage({
   const initialNowMs = auth.verifiedAt;
   return (
     <RequesterDashboardClient
+      initialProgress={await donationProgress()}
       key={initialNowMs}
       initialNowMs={initialNowMs}
       user={{

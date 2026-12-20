@@ -12,7 +12,8 @@ const titles = {
   withdraw: "Withdraw commitment",
 };
 
-export function ResponseControls({ alert, busy, pending, onSubmit }: {
+export function ResponseControls({ reported, alert, busy, pending, onSubmit }: {
+  reported: boolean;
   alert: DonorEmergencyAlert;
   busy: boolean;
   pending: boolean;
@@ -28,9 +29,9 @@ export function ResponseControls({ alert, busy, pending, onSubmit }: {
             <p className="font-bold text-sm">You accepted this request</p>
             <p>The requester can contact you until the request closes.</p>
           </div>
-          <Button disabled={pending} variant="outline" size="sm" onClick={() => setChoice("withdraw")}>
+          {!reported && <Button disabled={pending} variant="outline" size="sm" onClick={() => setChoice("withdraw")}>
             Withdraw commitment
-          </Button>
+          </Button>}
         </div>
       ) : (
         <>
