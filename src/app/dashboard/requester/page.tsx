@@ -1,3 +1,4 @@
+import { loadInbox } from "../inbox";
 import { donationProgress } from "../donations";
 import React from "react";
 import { requireDashboardRole } from "@/lib/auth/server";
@@ -19,6 +20,7 @@ export default async function RequesterDashboardPage({
   const initialNowMs = auth.verifiedAt;
   return (
     <RequesterDashboardClient
+      initialInbox={await loadInbox()}
       initialProgress={await donationProgress()}
       key={initialNowMs}
       initialNowMs={initialNowMs}

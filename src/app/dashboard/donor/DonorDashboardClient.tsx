@@ -1,5 +1,8 @@
 "use client";
 
+import { Inbox } from "../NotificationInbox";
+import type { Notice } from "../inbox";
+
 import { DonationPanel } from "../DonationPanel";
 import { type Donation, donationProgress } from "../donations";
 
@@ -45,6 +48,7 @@ export interface DonorRecord {
 }
 
 export interface DonorDashboardClientProps {
+  initialInbox: Notice[] | null;
   initialProgress: Donation[] | null;
   initialNowMs: number;
   user: {
@@ -83,6 +87,7 @@ function getUrgencyBadge(deadlineIso: string, nowMs: number) {
 }
 
 export function DonorDashboardClient({
+  initialInbox,
   initialProgress,
   initialNowMs,
   user,
@@ -186,6 +191,7 @@ export function DonorDashboardClient({
       <Navbar user={user} />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 [overflow-wrap:anywhere]">
+        <Inbox initial={initialInbox} />
         <DonationPanel rows={progress} donor={true} />
         {/* Welcome Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0d0d10] p-6 rounded-2xl border border-neutral-800 shadow-lg">

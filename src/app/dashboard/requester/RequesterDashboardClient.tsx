@@ -1,5 +1,8 @@
 "use client";
 
+import { Inbox } from "../NotificationInbox";
+import type { Notice } from "../inbox";
+
 import { DonationPanel } from "../DonationPanel";
 import { type Donation, donationProgress } from "../donations";
 
@@ -39,6 +42,7 @@ import {
 type StatusFilter = "all" | "active" | "completed" | "cancelled" | "expired";
 
 export interface RequesterDashboardClientProps {
+  initialInbox: Notice[] | null;
   initialProgress: Donation[] | null;
   initialNowMs: number;
   user: {
@@ -84,6 +88,7 @@ function formatTimestamp(isoString: string, mounted: boolean): string {
 }
 
 export function RequesterDashboardClient({
+  initialInbox,
   initialProgress,
   initialNowMs,
   user,
@@ -225,6 +230,7 @@ export function RequesterDashboardClient({
       <Navbar user={user} />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 [overflow-wrap:anywhere]">
+        <Inbox initial={initialInbox} />
         <DonationPanel rows={progress} donor={false} />
         {/* Welcome Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0d0d10] p-6 rounded-2xl border border-neutral-800 shadow-lg">

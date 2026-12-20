@@ -52,6 +52,7 @@ for m in "$base"/supabase/migrations/2026111500000[2-5]_*.sql "$base"/supabase/m
 done
 "${sql[@]}" -f supabase/migrations/20261219000001_phase8_acceptance.sql
 "${sql[@]}" -f supabase/migrations/20261220000001_phase9_confirmation.sql
+"${sql[@]}" -f supabase/migrations/20261220000002_phase10_inbox.sql
 "${sql[@]}" -f tests/phase8-fixtures.sql
 run_as() {
   local actor="00000000-0000-4000-8000-$(printf '%012d' "$1")"
@@ -143,3 +144,5 @@ check "$(run_as 3 "SELECT count(*) FROM public.get_donor_emergency_alerts() WHER
 echo 'PASS: deadline checked after lock wait'
 
 source tests/phase9.sh
+
+source tests/phase10.sh
