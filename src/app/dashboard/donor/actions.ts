@@ -52,3 +52,34 @@ export async function getDonorAlertsAction(): Promise<FetchDonorAlertsResult> {
 
   return fetchDonorAlertsForUser(supabase, donor?.id ?? null);
 }
+
+const outcomes = {
+  accepted: "Request accepted. The requester can now contact you.",
+  already_accepted: "You have already accepted this request.",
+  withdrawn: "Your commitment was released.",
+  declined: "Request declined.",
+  closed: "This request has closed.",
+  full: "All donor places have been filled.",
+  unavailable: "This place is no longer available.",
+  ineligible: "Your availability or eligibility has changed.",
+  busy: "You already have an active commitment.",
+};
+
+export async function respondToRequest(requestId: string, action: "accept" | "withdraw" | "decline") {
+  if (typeof requestId !== "string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(requestId)
+    || !["accept", "withdraw", "decline"].includes(action)) {
+    return "Invalid response. Refresh the alerts and try again.";
+  }
+  const client = await createServerSupabaseClient();
+  const { data: { user }, error: authError } = await client.auth.getUser();
+  if (authError || !user) return "Sign in again to respond.";
+  // RPC derives donor identity from auth.uid() and checks the current match under a row lock.
+  const { data, error } = await client.rpc("respond_to_request", {
+    p_request_id: requestId,
+    p_action: action,
+  });
+  if (error || typeof data !== "string" || !Object.hasOwn(outcomes, data)) {
+    return "Could not confirm your response. Refresh to check the current status.";
+  }
+  return outcomes[data as keyof typeof outcomes];
+}

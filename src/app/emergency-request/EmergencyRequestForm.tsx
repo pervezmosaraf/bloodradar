@@ -594,10 +594,10 @@ export function EmergencyRequestForm() {
                 />
                 <div className="space-y-0.5">
                   <span className="text-sm font-medium text-white block">
-                    Prefer single donor coordination
+                    Limit responses to one donor
                   </span>
                   <span className="text-xs text-neutral-400 block">
-                    Indicates preference for matching a single primary donor when clinically appropriate.
+                    {singleDonor ? "The first acceptance closes the search." : "One volunteer place is available per unit requested."}
                   </span>
                 </div>
               </label>

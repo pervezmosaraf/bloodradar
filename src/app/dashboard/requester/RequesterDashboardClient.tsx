@@ -52,10 +52,12 @@ function getEffectiveLifecycle(req: RequesterRequestSummary, nowMs: number) {
   const isPastDeadline = Number.isFinite(deadlineMs) && deadlineMs <= nowMs;
   const isActiveOpen = req.status === "open" && !isPastDeadline;
   const isDeadlineReached = req.status === "open" && isPastDeadline;
-  const isExpired = req.status === "expired" || isDeadlineReached;
+  const active = isActiveOpen || (req.status === "locked" && !isPastDeadline);
+  const isExpired = req.status === "expired" || isDeadlineReached || (req.status === "locked" && isPastDeadline);
 
   return {
     isPastDeadline,
+    active,
     isActiveOpen,
     isDeadlineReached,
     isExpired,
@@ -107,7 +109,7 @@ export function RequesterDashboardClient({
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  const hasOpenRequests = requests.some((r) => r.status === "open");
+  const hasOpenRequests = requests.some((r) => r.status === "open" || r.status === "locked");
 
   // Keep reactive wall-clock sync for accurate active/expansion/expired indicators
   useEffect(() => {
@@ -153,11 +155,11 @@ export function RequesterDashboardClient({
 
   // A dialog can outlive the request's deadline or another tab's cancellation.
   const currentTarget = cancelTarget && requests.find((item) => item.id === cancelTarget.id);
-  const canCancel = Boolean(currentTarget && getEffectiveLifecycle(currentTarget, nowMs).isActiveOpen);
+  const canCancel = Boolean(currentTarget && getEffectiveLifecycle(currentTarget, nowMs).active);
 
   const handleConfirmCancel = async () => {
     if (!cancelTarget || isCancelling) return;
-    if (!currentTarget || !getEffectiveLifecycle(currentTarget, Date.now()).isActiveOpen) {
+    if (!currentTarget || !getEffectiveLifecycle(currentTarget, Date.now()).active) {
       setCancelTarget(null);
       setNowMs(Date.now());
       return;
@@ -195,14 +197,14 @@ export function RequesterDashboardClient({
   };
 
   // Authoritative summary counts
-  const activeCount = requests.filter((r) => getEffectiveLifecycle(r, nowMs).isActiveOpen).length;
+  const activeCount = requests.filter((r) => getEffectiveLifecycle(r, nowMs).active).length;
   const completedCount = requests.filter((r) => r.status === "completed").length;
   const cancelledCount = requests.filter((r) => r.status === "cancelled").length;
   const expiredCount = requests.filter((r) => getEffectiveLifecycle(r, nowMs).isExpired).length;
 
   const filteredRequests = requests.filter((req) => {
     const lifecycle = getEffectiveLifecycle(req, nowMs);
-    if (filter === "active") return lifecycle.isActiveOpen;
+    if (filter === "active") return lifecycle.active;
     if (filter === "completed") return req.status === "completed";
     if (filter === "cancelled") return req.status === "cancelled";
     if (filter === "expired") return lifecycle.isExpired;
@@ -487,14 +489,14 @@ export function RequesterDashboardClient({
                         Deadline Reached (Expired State)
                       </Badge>
                     );
-                  } else if (req.status === "expired") {
+                  } else if (lifecycle.isExpired) {
                     statusBadge = <Badge variant="warning">Expired</Badge>;
                   } else if (req.status === "cancelled") {
                     statusBadge = <Badge variant="outline">Cancelled</Badge>;
                   } else if (req.status === "completed") {
                     statusBadge = <Badge variant="success">Completed</Badge>;
                   } else if (req.status === "locked") {
-                    statusBadge = <Badge variant="info">Donor Locked</Badge>;
+                    statusBadge = <Badge variant="info">All places filled</Badge>;
                   }
 
                   return (
@@ -518,7 +520,7 @@ export function RequesterDashboardClient({
                             {req.units_needed} {req.units_needed === 1 ? "Unit" : "Units"} Needed
                           </span>
                           <Badge variant="outline" size="sm">
-                            {req.single_donor ? "Single-Donor Preferred" : "Multi-Donor Allowed"}
+                            {req.single_donor ? "Single donor" : "Multi-Donor Allowed"}
                           </Badge>
                           {statusBadge}
                         </div>
@@ -598,7 +600,28 @@ export function RequesterDashboardClient({
                         </div>
                       </div>
 
-                      {/* Cascading Search Stage Progression (3 km -> 5 km -> 10 km) */}
+                      {lifecycle.active && (
+                        <section className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-4 space-y-2">
+                          {loadError || req.contactError ? (
+                            <p className="text-xs text-amber-300">Refresh to verify donor commitments.</p>
+                          ) : (
+                            <>
+                              <h4 className="text-sm font-bold text-emerald-200">
+                                Confirmed volunteers · {req.accepted.length} / {req.single_donor ? 1 : req.units_needed}
+                              </h4>
+                              {req.accepted.map((person, i) => (
+                                <div key={i} className="flex flex-wrap gap-2 justify-between text-sm">
+                                  <span className="break-words min-w-0">{person.full_name} · {person.blood_group}</span>
+                                  <a className="underline text-emerald-300" href={"tel:" + person.phone}>{person.phone}</a>
+                                </div>
+                              ))}
+                              {req.accepted.length > 0 && (
+                                <p className="text-xs text-neutral-400">Call to coordinate. Acceptance does not confirm a donation.</p>
+                              )}
+                            </>
+                          )}
+                        </section>
+                      )}
                       <SearchStageProgress
                         currentStage={req.current_stage}
                         currentRadiusKm={req.current_radius_km}
@@ -625,7 +648,7 @@ export function RequesterDashboardClient({
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-900 text-[11px] text-neutral-500">
                         <span className="font-mono">ID: {req.id}</span>
 
-                        {lifecycle.isActiveOpen && (
+                        {lifecycle.active && (
                           <Button
                             type="button"
                             variant="outline"

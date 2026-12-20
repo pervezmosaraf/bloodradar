@@ -11,7 +11,8 @@ import { CooldownRing } from "@/components/ui/CooldownRing";
 import { CountdownTimer } from "@/components/ui/CountdownTimer";
 import { useVisiblePolling } from "@/lib/hooks/useVisiblePolling";
 import { DonorEmergencyAlert } from "@/lib/services/donorAlerts";
-import { getDonorAlertsAction } from "./actions";
+import { ResponseControls } from "./ResponseControls";
+import { getDonorAlertsAction, respondToRequest } from "./actions";
 import { UserRole } from "@/types/database.types";
 import {
   Heart,
@@ -135,6 +136,22 @@ export function DonorDashboardClient({
     enabled: Boolean(donorProfile) && !donorError,
     onPoll: pollDonorAlerts,
   });
+
+  const [responding, setResponding] = useState(false);
+  const [responseNotice, setResponseNotice] = useState("");
+  async function handleResponse(id: string, action: Parameters<typeof respondToRequest>[1]) {
+    if (responding) return;
+    setResponding(true);
+    setResponseNotice("Updating your response…");
+    try {
+      setResponseNotice(await respondToRequest(id, action));
+    } catch {
+      setResponseNotice("Could not confirm your response. Refresh to check your commitment.");
+    } finally {
+      await pollDonorAlerts();
+      setResponding(false);
+    }
+  }
 
   const handleAlertExpire = useCallback(() => {
     setNowMs(Date.now());
@@ -308,7 +325,7 @@ export function DonorDashboardClient({
                     <p className="flex items-start gap-1.5">
                       <Lock className="w-3.5 h-3.5 text-neutral-400 shrink-0 mt-0.5" />
                       <span>
-                        <strong className="text-neutral-200">Privacy:</strong> Requesters cannot see your phone or GPS coordinates unless a future donor acceptance lock is confirmed.
+                        <strong className="text-neutral-200">Privacy:</strong> Only the requester can see your contact details during an active commitment. Your GPS coordinates stay private.
                       </span>
                     </p>
                   </div>
@@ -401,7 +418,7 @@ export function DonorDashboardClient({
               </CardHeader>
 
               <CardContent className="space-y-4">
-                {/* Preliminary Medical Notice */}
+                <div role="status" aria-live="polite" className="text-sm font-medium text-neutral-200 empty:hidden">{responseNotice}</div>
                 <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/25 text-xs text-blue-200 flex items-start gap-2.5">
                   <AlertTriangle className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
                   <span>
@@ -452,7 +469,7 @@ export function DonorDashboardClient({
                   <div className="space-y-4">
                     {activeAlerts.map((alert) => (
                       <div
-                        key={alert.response_id}
+                        key={alert.response_id + alert.response_status}
                         className="p-5 rounded-xl bg-black border border-red-500/30 space-y-4"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -506,15 +523,18 @@ export function DonorDashboardClient({
                             </div>
                             <div className="flex items-center justify-between">
                               <span className="text-neutral-400">Response Lock:</span>
-                              <span className="text-neutral-400">Available in Phase 08</span>
+                              <span className="text-neutral-400">{alert.response_status === "accepted" ? "Committed" : "Awaiting response"}</span>
                             </div>
                           </div>
                         </div>
 
+                        <ResponseControls alert={alert} pending={responding || isRefreshing}
+                          busy={activeAlerts.some((item) => item.response_status === "accepted")}
+                          onSubmit={handleResponse} />
                         <div className="pt-2 border-t border-neutral-900 flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-500">
                           <span className="flex items-center gap-1.5">
                             <Lock className="w-3 h-3 text-neutral-500" />
-                            Patient identity & contact remain protected pending donor acceptance locking.
+                            Patient identity and phone number stay private.
                           </span>
                           <span className="font-mono">Alert: {alert.response_id.slice(0, 8)}</span>
                         </div>

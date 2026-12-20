@@ -23,6 +23,8 @@ export interface RequesterRequestSummary {
   created_at: string;
   updated_at: string;
   matched_donors_count: number;
+  accepted: { full_name: string; phone: string; blood_group: string }[];
+  contactError: boolean;
 }
 
 export interface FetchRequesterRequestsResult {
@@ -69,6 +71,12 @@ export async function fetchRequesterRequestsForUser(
     };
   }
 
+  const contacts = (data || []).some((r) => ["open", "locked"].includes(r.status))
+    ? await supabase.rpc("my_accepted_donors")
+    : { data: [], error: null };
+  const accepted: { request_id: string; full_name: string; phone: string; blood_group: string }[] =
+    Array.isArray(contacts.data) ? contacts.data : [];
+
   const normalized: RequesterRequestSummary[] = (data || []).map((row: any) => ({
     id: row.id,
     patient_name: row.patient_name,
@@ -89,6 +97,10 @@ export async function fetchRequesterRequestsForUser(
     notes: row.notes ?? null,
     created_at: row.created_at,
     updated_at: row.updated_at,
+    contactError: Boolean(contacts.error),
+    accepted: accepted.filter((c) => c.request_id === row.id).map(({ full_name, phone, blood_group }) => ({
+      full_name, phone, blood_group,
+    })),
     matched_donors_count: Array.isArray(row.donor_responses) ? row.donor_responses.length : 0,
   }));
 
