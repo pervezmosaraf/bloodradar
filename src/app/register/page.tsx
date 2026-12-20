@@ -78,6 +78,7 @@ export default function RegisterPage() {
         email: formData.email.trim(),
         password: formData.password,
         options: {
+          emailRedirectTo: new URL("/login", window.location.origin).href,
           data: {
             full_name: formData.fullName.trim(),
             phone: formData.phone.trim(),

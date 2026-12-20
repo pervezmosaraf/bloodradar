@@ -11,6 +11,7 @@ import {
   phoneSchema,
   loginSchema,
   registerSchema,
+  donorProfileServerSchema,
   donorRegistrationSchema,
 } from "../src/lib/validators/auth";
 import { bloodRequestSchema } from "../src/lib/validators/request";
@@ -107,6 +108,10 @@ describe("Phase 1 Verification Suite", () => {
         isAvailable: true,
         disclaimerAccepted: true,
       };
+      const returning = { ...validDonor, email: undefined, password: undefined };
+      assert.equal(donorProfileServerSchema.safeParse(returning).success, true);
+      assert.equal(donorRegistrationSchema.safeParse(returning).success, false);
+      assert.equal(donorProfileServerSchema.safeParse({ ...returning, latitude: 0 }).success, false);
       const result = donorRegistrationSchema.safeParse(validDonor);
       assert.equal(result.success, true);
     });

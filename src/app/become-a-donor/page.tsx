@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -12,7 +12,7 @@ import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 import { createClient, isSupabaseClientConfigured } from "@/lib/supabase/client";
 import { AccountUnavailable } from "@/components/ui/AccountUnavailable";
-import { donorRegistrationSchema } from "@/lib/validators/auth";
+import { donorProfileServerSchema, donorRegistrationSchema } from "@/lib/validators/auth";
 import { saveDonorProfile } from "./actions";
 import { BLOOD_GROUPS, BloodGroup } from "@/lib/constants/bloodGroups";
 import {
@@ -71,6 +71,16 @@ export default function BecomeADonorPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isMissingSupabase = !isSupabaseClientConfigured();
 
+  const [account, setAccount] = useState<{ id: string; email: string } | null>(null);
+  useEffect(() => {
+    if (isMissingSupabase) return;
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      const user = session?.user;
+      setAccount(user ? { id: user.id, email: user.email ?? "" } : null);
+    });
+    return () => data.subscription.unsubscribe();
+  }, [isMissingSupabase, supabase]);
+
   const handleChange = (field: string, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (fieldErrors[field]) {
@@ -116,7 +126,7 @@ export default function BecomeADonorPage() {
     }
 
     // 2. Zod Validation
-    const validation = donorRegistrationSchema.safeParse({
+    const validation = (account ? donorProfileServerSchema : donorRegistrationSchema).safeParse({
       ...formData,
       lastDonationDate: formData.lastDonationDate ? formData.lastDonationDate : null,
     });
@@ -142,12 +152,18 @@ export default function BecomeADonorPage() {
       let userId = sessionData?.session?.user?.id;
       let hasActiveSession = Boolean(sessionData?.session);
 
+      if (userId !== account?.id) {
+        setFormError("Your sign-in changed. Please reload the page before continuing.");
+        setIsSubmitting(false);
+        return;
+      }
       if (!userId) {
         // Sign up new user
         const { data: authData, error: authError } = await supabase.auth.signUp({
           email: formData.email.trim(),
           password: formData.password,
           options: {
+            emailRedirectTo: new URL("/login", window.location.origin).href,
             data: {
               full_name: formData.fullName.trim(),
               phone: formData.phone.trim(),
@@ -181,7 +197,7 @@ export default function BecomeADonorPage() {
       if (!userId || !hasActiveSession) {
         // Confirmation required before session is returned
         setSuccessMessage(
-          "Registration initiated! Please check your email to verify your account, then sign in to complete your donor profile."
+          "Check your inbox for a verification link, then sign in and open Become a Donor. You will need to re-enter your donor details and select your map location."
         );
         setIsSubmitting(false);
         return;
@@ -233,7 +249,7 @@ export default function BecomeADonorPage() {
             <div className="w-12 h-12 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30 flex items-center justify-center mx-auto mb-2 shadow-inner">
               <Heart className="w-6 h-6 fill-brand-500 text-brand-500" />
             </div>
-            <CardTitle className="text-2xl font-bold text-white">Register as a Blood Donor</CardTitle>
+            <CardTitle className="text-2xl font-bold text-white">{account ? "Complete your donor profile" : "Register as a Blood Donor"}</CardTitle>
             <CardDescription className="max-w-md mx-auto text-xs sm:text-sm">
               Set your coverage area on the map to receive emergency alerts when someone near you needs blood.
             </CardDescription>
@@ -316,7 +332,8 @@ export default function BecomeADonorPage() {
                       label="Email Address"
                       type="email"
                       placeholder="shakil@example.com"
-                      value={formData.email}
+                      value={account?.email ?? formData.email}
+                      readOnly={Boolean(account)}
                       onChange={(e) => handleChange("email", e.target.value)}
                       error={fieldErrors.email}
                       required
@@ -324,7 +341,7 @@ export default function BecomeADonorPage() {
                     />
                   </div>
 
-                  <Input
+                  {!account && <Input
                     label="Password"
                     type="password"
                     placeholder="Minimum 8 characters"
@@ -334,7 +351,7 @@ export default function BecomeADonorPage() {
                     helperText="At least 8 characters"
                     required
                     leftIcon={<Lock className="w-4 h-4 text-neutral-500" />}
-                  />
+                  />}
                 </div>
 
                 {/* Section 2: Medical & Eligibility */}

@@ -4,7 +4,7 @@
 
 ## Ownership and release
 
-The production branch is main. The approved Supabase project is already populated. There is no permanent administrator. Creating one requires the owner's choice of a verified identity. Never promote an account solely on the basis of its email address. The owner retains a separate working snapshot, original migration history and maintenance toolkit. Compare the snapshot before synchronizing. Never overwrite a divergent file.
+The production branch is main. The approved Supabase project is already populated. Provisioning a permanent administrator requires the owner's choice of a verified identity. Never promote an account solely on the basis of its email address. The owner retains a separate working snapshot, original migration history and maintenance toolkit. Compare the snapshot before synchronizing. Never overwrite a divergent file.
 
 ## Runtime
 
@@ -22,7 +22,7 @@ Next.js App Router uses Supabase Auth, PostgreSQL, PostGIS and a one-minute pg_c
 
 Run the checks in README.md. The read-only API check does not modify data or invoke a worker. Local SQL tests run in a temporary socket-only PostgreSQL cluster. The original hosted history predates this Git checkout. Do not infer database migration state from filenames. The production schedule is already active. See [database notes](supabase/migrations/README.md).
 
-If an application release fails, inspect the deployment logs and compare the prior known-good SHA and schema compatibility before an authorized rollback. A Vercel rollback does not undo SQL. Before future schema work, verify a current protected backup and rehearse restore on an isolated target. Never restore the historical Phase 06 dump over live data. If credentials are exposed, obtain rotation approval, replace and verify before revocation. Keep all evidence free of secrets.
+If an application release fails, inspect the deployment logs and compare the prior known-good SHA and schema compatibility before an authorized rollback. A Vercel rollback does not undo SQL. The 20 December logical recovery rehearsal is documented in docs/CURRENT_PROJECT_STATE.md. Before future schema work, verify a current protected backup and rehearse restore on an isolated target. Never restore the historical Phase 06 dump over live data. If credentials are exposed, obtain rotation approval, replace and verify before revocation. Keep all evidence free of secrets.
 
 ## Verification boundaries
 

@@ -17,10 +17,15 @@ The previously deployed map fix was 2ff9b3e. At the audit snapshot, production h
 
 Corrected stale setup instructions, missing maintenance command targets, false expectations of anonymous private-table access, missing local database prerequisites and misleading single-donor copy. Donors can pause and resume new alerts. The database continues to reject enabling availability during cooldown. The cooldown component shows Dhaka time and does not imply hospital clearance. No production schema or schedule change was needed for these corrections.
 
+## Recovery and email readiness, 20 December 2026
+
+A fresh custom-format logical backup of public, internal, auth and storage was protected with Windows CurrentUser DPAPI outside the repository. Keep access to the original Windows profile. Verify the adjacent SHA-256 checksum before decryption. Stream the archive through pg_restore into a disposable network-disabled database with PostGIS and prerequisite roles. The transactional rehearsal restored 56 tables, five users, five profiles, three donors, 4,265 scheduler log entries and zero profiles missing Auth users. The temporary database was removed. Ownership and grants were omitted during rehearsal. This does not test hosted roles, cron installation, provider settings, external storage objects or disaster recovery on another machine.
+
+New confirmations target the production login page. Signed-in donors can finish onboarding without entering a password again. No location or medical draft is stored before sign-in. Keep automatic confirmation until custom SMTP can deliver to public recipients. Verify delivery to a non-team mailbox and reject sign-in before confirmation when switching the provider setting. Existing automatically confirmed addresses still need separate proof.
+
 ## Outstanding operational choices
 
-- There is no standing admin. The owner must designate one if administrative access is needed.
-- The historical Phase 06 archive matched the recorded checksum. This is not a current recovery point. Verify current backup coverage and rehearse restoration separately before schema changes.
+- Verify the designated owner through a separate trusted channel before provisioning. Keep owner contact details and account state out of Git.
 - The public search uses approximate distances, ephemeral references and an IP quota. Sparse results can still indicate approximate areas. People behind one gateway share a quota. In-app notices do not provide SMS or email delivery.
 - Existing signups have used automatic email confirmation. Do not treat a signup email as proof of identity. Verify the provider configuration before changing that policy.
 - Verification covers functional and access requirements, not a third-party security assessment or clinical validation. No claim of uninterrupted future scheduler operation is implied.
