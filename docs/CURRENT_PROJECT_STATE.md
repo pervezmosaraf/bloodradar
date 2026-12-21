@@ -1,5 +1,9 @@
 # BloodRadar project state
 
+## Locked request expiry, 21 December 2026
+
+The dashboard could show an expired request while the worker still skipped its locked database row. Migration 20261221000001 extends expiry selection, the row-lock recheck and retry handling to locked requests. Only the trusted worker can use the new transition after the deadline. The existing close trigger releases slots. Search expansion remains restricted to open requests. The isolated regression checks history, cooldown, slot release and the expiry notice.
+
 Final audit on 20 December 2026, Dhaka time. Use Git history for the exact release SHA. The public alias is [bloodradar-tau.vercel.app](https://bloodradar-tau.vercel.app).
 
 | Phase | Implementation and evidence |

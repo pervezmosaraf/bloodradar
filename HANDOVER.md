@@ -1,5 +1,7 @@
 # BloodRadar handover
 
+For locked requests, verify expiry using the stored status after a scheduled sweep. A dashboard countdown alone cannot prove slot release. See migration 20261221000001 and tests/locked-expiry.sh.
+
 [Current status](docs/CURRENT_PROJECT_STATE.md) · [Public application](https://bloodradar-tau.vercel.app) · [Source](https://github.com/pervezmosaraf/bloodradar)
 
 ## Ownership and release

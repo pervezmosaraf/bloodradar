@@ -13,5 +13,6 @@ For an existing hosted installation inspect schema, grants, deployed function bo
 | 20261220000002 | Private inbox |
 | 20261220000003 | Administration |
 | 20261220000004 | Search quota |
+| 20261221000001 | Expire overdue locked requests and release slots without changing confirmed donations |
 
 Scheduling is separate. The existing production job bloodradar_phase7_emergency_cascades runs process_emergency_cascades once per minute. Preserve it.
