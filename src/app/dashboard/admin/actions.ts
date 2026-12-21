@@ -4,6 +4,21 @@ import { requireDashboardRole } from "@/lib/auth/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { z } from "zod";
 
+export async function deliveryReport():Promise<string>{
+  await requireDashboardRole(["admin"]);
+  const db=await createServerSupabaseClient();
+  const {data,error}=await db.rpc("ops_status");
+  if(error||data?.role!=="super"||data.strong!==true||data.test!==false)return "Not authorized.";
+  const token=process.env.BREVO_API_KEY;
+  if(!token)return "Delivery reporting is not connected.";
+  const res=await fetch("https://api.brevo.com/v3/smtp/statistics/aggregatedReport?days=7",{
+    headers:{"api-key":token},cache:"no-store",redirect:"error",signal:AbortSignal.timeout(8000)
+  });
+  if(!res.ok)return "Provider unavailable.";
+  const value=await res.json();
+  return ["requests","delivered","hardBounces","softBounces","blocked"].map(k=>k+" "+(Number.isFinite(value[k])?value[k]:"—")).join(" · ");
+}
+
 export type Overview = {
   test: boolean; profiles: number; suspended: number; active: number; flagged: number;
   worker: null | { time: string; result: string; errors: number; expanded: number; expired: number };

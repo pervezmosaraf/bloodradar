@@ -37,8 +37,7 @@ export default async function EmergencyRequestPage() {
             Broadcast Emergency Blood Request
           </h1>
           <p className="text-neutral-400 text-sm max-w-xl mx-auto">
-            We alert eligible donors within 3 km of the hospital. If your request stays open, the search
-            expands automatically to 5 km and then 10 km, up to your deadline.
+            We alert eligible donors within 3 km of the hospital. If your request stays open, the search can expand to 5 km and then 10 km, subject to the current coverage limit and deadline.
           </p>
         </div>
 

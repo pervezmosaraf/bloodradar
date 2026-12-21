@@ -6,7 +6,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils/cn";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { Activity, Menu, X, ShieldAlert, Heart, User, LogOut } from "lucide-react";
+import { Activity, Menu, X, ShieldAlert, Heart, User, LogOut, Droplet } from "lucide-react";
+import { preferences } from "@/lib/sitePreferences";
 import { createClient } from "@/lib/supabase/client";
 
 export interface NavbarProps {
@@ -93,6 +94,9 @@ export function Navbar({ user: propUser, onSignOut: propSignOut }: NavbarProps) 
     };
   }, [propUser, supabase]);
 
+  const [config,setConfig]=useState<Record<string,string>>({});
+  useEffect(()=>{void preferences().then(setConfig)},[]);
+  const Logo=config.logo==="Heart"?Heart:config.logo==="Drop"?Droplet:Activity;
   const handleSignOut = async () => {
     if (propSignOut) {
       propSignOut();
@@ -128,17 +132,18 @@ export function Navbar({ user: propUser, onSignOut: propSignOut }: NavbarProps) 
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-neutral-800/90 bg-black/95 backdrop-blur-md">
+      {config.maintenance==="On"&&<p className="bg-amber-900 text-center text-sm p-1">Maintenance in progress. New registrations are paused.</p>}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2.5 group">
             <div className="relative w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-md shadow-brand-600/30 group-hover:bg-brand-700 transition-colors">
-              <Activity className="w-5 h-5 animate-pulse" />
+              <Logo className="w-5 h-5 animate-pulse" />
               <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-black" />
             </div>
             <div className="flex flex-col">
               <span className="text-xl font-extrabold tracking-tight text-white group-hover:text-brand-400 transition-colors">
-                Blood<span className="text-brand-500">Radar</span>
+                {config.brand?<span className="block max-w-36 truncate">{config.brand}</span>:<>Blood<span className="text-brand-500">Radar</span></>}
               </span>
               <span className="text-[10px] uppercase font-bold tracking-wider text-neutral-400 -mt-1">
                 Emergency Network

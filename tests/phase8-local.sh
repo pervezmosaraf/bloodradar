@@ -40,6 +40,9 @@ CREATE EXTENSION pgcrypto WITH SCHEMA extensions;
 CREATE SCHEMA auth;
 GRANT USAGE ON SCHEMA auth TO authenticated,anon;
 CREATE TABLE auth.users(id uuid PRIMARY KEY, email text, raw_user_meta_data jsonb);
+ALTER TABLE auth.users ADD COLUMN email_confirmed_at timestamptz, ADD COLUMN last_sign_in_at timestamptz;
+CREATE TABLE auth.mfa_factors(user_id uuid, status text);
+CREATE TABLE auth.audit_log_entries(created_at timestamptz,payload jsonb);
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
   $$SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
 CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS
@@ -58,6 +61,7 @@ done
 "${sql[@]}" -f supabase/migrations/20261221000002_directory_consent.sql
 "${sql[@]}" -f supabase/migrations/20261221000003_admin_donors.sql
 "${sql[@]}" -f supabase/migrations/20261221000004_incomplete_donors.sql
+"${sql[@]}" -f supabase/migrations/20261222000001_operations.sql
 "${sql[@]}" -f tests/phase8-fixtures.sql
 run_as() {
   local actor="00000000-0000-4000-8000-$(printf '%012d' "$1")"
@@ -159,3 +163,4 @@ source tests/phase11.sh
 source tests/phase12.sh
 source tests/directory.sh
 source tests/locked-expiry.sh
+source tests/operations.sh

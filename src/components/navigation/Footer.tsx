@@ -1,11 +1,16 @@
-import React from "react";
+"use client";
+import React, {useState,useEffect} from "react";
+import {preferences} from "@/lib/sitePreferences";
 import Link from "next/link";
 import { Activity, Heart, Shield, PhoneCall } from "lucide-react";
 
 export function Footer() {
+  const [config,setConfig]=useState<Record<string,string>>({});
+  useEffect(()=>{void preferences().then(setConfig)},[]);
   return (
     <footer className="bg-black text-neutral-300 border-t border-neutral-800/90">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        {Object.entries({contact:"Contact",reply:"Support email",helpline:"Emergency helpline",privacy:"Privacy policy",terms:"Terms and conditions"}).map(([k,v])=>config[k]&&<details key={k} className="mb-4"><summary className="cursor-pointer">{v}</summary><p className="whitespace-pre-wrap break-words py-2">{config[k]}</p></details>)}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
           {/* Brand Info */}
           <div className="space-y-4 md:col-span-1">

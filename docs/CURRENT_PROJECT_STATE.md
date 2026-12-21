@@ -1,5 +1,13 @@
 # BloodRadar project state
 
+## Operations console, phases 13–24
+
+Migration 20261222000001 adds staff scopes, administration reports, a private support queue, member announcements, site settings and a separate data access log. Roles apply to existing admin accounts. Super Admin can reassign other staff, never the owner. Moderators review requests and tickets, support handles tickets and analysts receive aggregate reports. The operator's stored role and active status control access. Verified authenticators require AAL2. Enrollment is self-service. Sensitive new mutations require AAL2 even before enrollment.
+
+Dashboard counts use Dhaka time. Reports export aggregate CSV and Excel XML, or print to PDF. District and thana are optional self-reports. Coarse map layers suppress counts below three per cell. Directory visibility is unchanged. Announcements are in-app. Brevo delivery totals require a server-only BREVO_API_KEY, never a public variable. Password recovery uses /reset-password, which must be allowed at the Auth provider. Provider logs can omit failed attempts. Backup and restore fields are manual attestations. SMTP secrets remain at the provider. Deletion tickets do not delete accounts. Maintenance pauses new registrations and leaves existing emergency access open. New requests default to a 10 km maximum unless configured otherwise.
+
+Run npm run health:check and the disposable PostgreSQL suite including tests/operations.sh. Verify MFA only with an isolated test administrator. Do not send external mail, change production settings or broadcast real alerts in smoke tests. Clean up synthetic users and preserve security audit evidence.
+
 ## Incomplete Donor Profiles
 
 Migration 20261221000004 adds a separate read-only report for active admins. It uses the stored profile role and absence of a donor record, independent of email verification. It separates test accounts and returns 15 entries per page. The timestamp is account creation in Dhaka time. Local regression covers permissions, test separation, pagination and completed donor exclusion.

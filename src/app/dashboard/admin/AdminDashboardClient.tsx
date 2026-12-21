@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Footer } from "@/components/navigation/Footer";
 import { Modal } from "@/components/ui/Modal";
@@ -80,11 +80,11 @@ function DonorManagement({ report }: { report: DonorReport | null }) {
   </section>;
 }
 
-export function AdminDashboardClient({ user, initial }: Props) {
+export function AdminDashboardClient({ user, initial, startTab }: Props & {startTab:number}) {
   const [data, setData] = useState(initial);
   const [report, setReport] = useState<DonorReport | null>(null);
   const [pending, setPending] = useState<IncompleteReport | null>(null);
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState(startTab);
   const [page, setPage] = useState(0);
   const [filter, setFilter] = useState("");
   const [query, setQuery] = useState("");
@@ -110,6 +110,11 @@ export function AdminDashboardClient({ user, initial }: Props) {
     if (token === seq.current) setData(next);
     return !!next;
   }
+  useEffect(() => {
+    const timer = setTimeout(() => void load(0, "", startTab), 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startTab]);
   useVisiblePolling({ intervalMs: 30000, enabled: !choice, onPoll: () => load() });
   function navigate(n: number, prefix = filter, view = tab) {
     setPage(n);

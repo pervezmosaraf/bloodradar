@@ -1,4 +1,5 @@
 "use client";
+import { paused } from "@/lib/sitePreferences";
 
 import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -168,6 +169,11 @@ export default function BecomeADonorPage() {
         return;
       }
       if (!userId) {
+        if(await paused()){
+          setFormError("New registrations are paused. Please try later.");
+          setIsSubmitting(false);
+          return;
+        }
         // Sign up new user
         const { data: authData, error: authError } = await supabase.auth.signUp({
           email: formData.email.trim(),

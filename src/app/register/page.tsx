@@ -1,4 +1,5 @@
 "use client";
+import { paused } from "@/lib/sitePreferences";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -73,7 +74,11 @@ export default function RegisterPage() {
     setIsSubmitting(true);
 
     try {
-      // 2. Supabase Sign Up
+      if(await paused()){
+        setFormError("New registrations are paused. Please try later.");
+        setIsSubmitting(false);
+        return;
+      }
       const { data, error } = await supabase.auth.signUp({
         email: formData.email.trim(),
         password: formData.password,

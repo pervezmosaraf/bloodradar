@@ -1,4 +1,5 @@
 "use client";
+import { MemberCenter } from "./MemberCenter";
 
 import { useRef, useState } from "react";
 import { Bell, RefreshCw } from "lucide-react";
@@ -61,7 +62,8 @@ export function Inbox({ initial }: { initial: Notice[] | null }) {
     }
   }
   const unread = items[0]?.unread ?? 0;
-  return (
+  return (<>
+    <MemberCenter />
     <section className="rounded-2xl border border-neutral-800 bg-neutral-950 text-sm">
       <details>
         <summary className="cursor-pointer p-4 font-semibold text-neutral-100">
@@ -102,6 +104,6 @@ export function Inbox({ initial }: { initial: Notice[] | null }) {
           </ul>
         </div>
       </details>
-    </section>
+    </section></>
   );
 }

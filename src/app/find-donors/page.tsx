@@ -1,4 +1,5 @@
 "use client";
+import { preferences } from "@/lib/sitePreferences";
 
 import React, { useState, useEffect, Suspense } from "react";
 import dynamic from "next/dynamic";
@@ -84,7 +85,7 @@ function FindDonorsContent() {
     return () => data.subscription.unsubscribe();
   }, [supabase]);
 
-  const handleSearch = async () => {
+  const handleSearch = async (radius=selectedRadius) => {
     const version = ++searchVersion.current;
     setResults([]);
     setLoading(true);
@@ -96,7 +97,7 @@ function FindDonorsContent() {
       const { data, error: rpcError } = await supabase.rpc("search_donors", {
         p_lat: searchCoords.lat,
         p_lng: searchCoords.lng,
-        p_radius_km: selectedRadius,
+        p_radius_km: radius,
         p_blood_group: selectedGroup === "All" ? null : selectedGroup,
       });
 
@@ -122,8 +123,15 @@ function FindDonorsContent() {
 
   // Perform initial search on load
   useEffect(() => {
-    const initial = setTimeout(() => void handleSearch(), 0);
-    return () => clearTimeout(initial);
+    let live=true;
+    const version=searchVersion.current;
+    void preferences().then(config=>{
+      if(!live || searchVersion.current!==version)return;
+      const radius=[3,5,10].includes(Number(config.radius))?Number(config.radius):5;
+      setSelectedRadius(radius);
+      void handleSearch(radius);
+    });
+    return () => {live=false};
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -197,7 +205,7 @@ function FindDonorsContent() {
 
             <Button
               variant="primary"
-              onClick={handleSearch}
+              onClick={()=>handleSearch()}
               disabled={loading}
               className="gap-2 font-bold w-full sm:w-auto shadow-md"
             >
