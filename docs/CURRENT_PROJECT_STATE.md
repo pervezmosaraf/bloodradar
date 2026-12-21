@@ -1,5 +1,9 @@
 # BloodRadar project state
 
+## Donor Management
+
+Migration 20261221000003 restricts the read-only roster to active admins in the same test scope. It excludes demos, counts donor creation dates in Dhaka time and groups trimmed, lowercased area notes. Availability excludes inactive, paused and cooldown accounts. Admins can see contact details even with directory sharing off. No coordinates or medical history are returned. The local directory tests cover role denial, scope, pagination and area counts.
+
 ## Optional directory contacts
 
 Registration offers a separate, unchecked sharing box. A one-hour browser draft keyed to the signup account can restore the checkbox after email verification. Only the final authenticated submission can enable sharing. Onboarding runs first, so a preference failure leaves registration intact and displays a warning. The existing consent RPC and dashboard switch remain in use.

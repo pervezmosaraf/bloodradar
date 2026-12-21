@@ -13,6 +13,21 @@ export type Overview = {
   logs: { id: string; admin_id: string | null; target_id: string; action: string; reason: string; created_at: string }[];
 };
 
+export type DonorReport = {
+  total: number; available: number; today: number;
+  areas: { area: string; n: number }[];
+  entries: { id: string; name: string; phone: string; blood_group: string; created_at: string;
+    available: boolean; sharing: boolean; area: string }[];
+};
+
+export async function donorReport(page: number): Promise<DonorReport | null> {
+  await requireDashboardRole(["admin"]);
+  if (!Number.isInteger(page) || page < 0 || page > 100000) return null;
+  const db = await createServerSupabaseClient();
+  const { data, error } = await db.rpc("admin_donors", { p_page: page });
+  return error ? null : data;
+}
+
 export async function overview(page: number, filter: string): Promise<Overview | null> {
   await requireDashboardRole(["admin"]);
   if (!Number.isInteger(page) || page < 0 || page > 100000 ||

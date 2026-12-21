@@ -1,5 +1,7 @@
 # BloodRadar handover
 
+Admin Dashboard → Donor Management lists completed donor registrations. Use an isolated test admin to verify the report. Contact access here is independent of directory sharing.
+
 Directory contacts require donor opt-in during registration or in the donor dashboard. Verify both anonymous and signed-in searches and repeat after revoking consent. Never call a donor during testing.
 
 For locked requests, verify expiry using the stored status after a scheduled sweep. A dashboard countdown alone cannot prove slot release. See migration 20261221000001 and tests/locked-expiry.sh.

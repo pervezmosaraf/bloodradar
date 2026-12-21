@@ -7,7 +7,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { useVisiblePolling } from "@/lib/hooks/useVisiblePolling";
 import type { UserRole } from "@/types/database.types";
-import { moderate, overview, type Overview } from "./actions";
+import { moderate, overview, donorReport, type DonorReport, type Overview } from "./actions";
 
 type Props = { user: { email: string; role: UserRole; fullName: string }; initial: Overview | null };
 type Choice = { id: string; action: string };
@@ -15,7 +15,7 @@ const stamp = (value: string) => new Date(value).toLocaleString("en-GB", {
   timeZone: "Asia/Dhaka", dateStyle: "medium", timeStyle: "short",
 });
 const ref = (id: string) => id.slice(0, 8);
-const tabs = ["Requests", "Accounts", "Audit log"];
+const tabs = ["Requests", "Accounts", "Audit log", "Donor Management"];
 const line = "flex flex-wrap justify-between items-center gap-3 py-4 border-t border-neutral-800";
 const button = "rounded-lg border border-neutral-700 hover:border-rose-500 px-3 py-2 disabled:opacity-40 capitalize";
 const messages = new Map(Object.entries({
@@ -25,8 +25,48 @@ const messages = new Map(Object.entries({
   unavailable: "This record cannot be changed.",
 }));
 
+function DonorManagement({ report }: { report: DonorReport | null }) {
+  if (!report) return <p role="status">Waiting for donor data. Select Refresh to retry.</p>;
+  return <section aria-label="Donor Management" className="space-y-5">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      {[["Registered donors", report.total], ["Today (Dhaka)", report.today],
+        ["Available", report.available], ["Unavailable", report.total - report.available]].map(([label, n]) =>
+        <div key={label} className="rounded-xl bg-black border border-neutral-800 p-3">
+          <p className="text-xs text-neutral-400">{label}</p>
+          <p className="text-2xl font-semibold mt-1 tabular-nums">{n}</p>
+        </div>)}
+    </div>
+    <details className="rounded-xl border border-neutral-800 p-3">
+      <summary className="cursor-pointer font-medium">Donors by area ({report.areas.length})</summary>
+      <p className="text-xs text-neutral-400 my-2">Grouped by donor-entered area or landmark. Different spellings count separately.</p>
+      <ul className="grid sm:grid-cols-2 gap-x-6 max-h-56 overflow-auto">
+        {report.areas.map(a => <li key={a.area} className="flex justify-between gap-3 border-t border-neutral-800 py-2">
+          <span className="break-all capitalize">{a.area}</span><strong>{a.n}</strong>
+        </li>)}
+      </ul>
+    </details>
+    <div>
+      <h2 className="text-lg font-semibold">Latest registrations</h2>
+      <p className="text-xs text-neutral-400">Admin access only. Sharing controls contact visibility in Find Donors. Unavailable includes paused, inactive and cooldown accounts.</p>
+    </div>
+    {!report.entries.length && <p>No registrations on this page.</p>}
+    {report.entries.map(d => <article key={d.id} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 border-t border-neutral-800 pt-4">
+      <div className="flex gap-3 items-center min-w-0">
+        <span className="rounded-full shrink-0 bg-rose-500/15 text-rose-300 font-bold w-12 h-12 grid place-items-center">{d.blood_group}</span>
+        <div className="break-all"><h3 className="font-semibold">{d.name}</h3><p className="tabular-nums text-neutral-300">{d.phone}</p></div>
+      </div>
+      <div className="break-all"><p className="capitalize">{d.area}</p><p className="text-xs text-neutral-400">{stamp(d.created_at)} Dhaka</p></div>
+      <div className="flex items-center flex-wrap gap-3 lg:justify-end">
+        <span className={d.available ? "text-emerald-400" : "text-amber-300"}>{d.available ? "Available" : "Unavailable"}</span>
+        <span className="rounded-lg bg-neutral-900 px-2 py-1 text-xs">Sharing {d.sharing ? "On" : "Off"}</span>
+      </div>
+    </article>)}
+  </section>;
+}
+
 export function AdminDashboardClient({ user, initial }: Props) {
   const [data, setData] = useState(initial);
+  const [report, setReport] = useState<DonorReport | null>(null);
   const [tab, setTab] = useState(0);
   const [page, setPage] = useState(0);
   const [filter, setFilter] = useState("");
@@ -37,19 +77,25 @@ export function AdminDashboardClient({ user, initial }: Props) {
   const [saving, setSaving] = useState(false);
   const seq = useRef(0);
 
-  async function load(n = page, prefix = filter) {
+  async function load(n = page, prefix = filter, view = tab) {
     const token = ++seq.current;
+    if (view === 3) {
+      const next = await donorReport(n).catch(() => null);
+      if (token === seq.current) setReport(next);
+      return !!next;
+    }
     const next = await overview(n, prefix).catch(() => null);
     if (token === seq.current) setData(next);
     return !!next;
   }
   useVisiblePolling({ intervalMs: 30000, enabled: !choice, onPoll: () => load() });
-  function navigate(n: number, prefix = filter) {
+  function navigate(n: number, prefix = filter, view = tab) {
     setPage(n);
     setFilter(prefix);
     setData(null);
     setNotice("");
-    void load(n, prefix);
+    setReport(null);
+    void load(n, prefix, view);
   }
   function control(id: string, action: string) {
     return <button className={button} onClick={() => { setReason(""); setChoice({ id, action }); }}>{action}</button>;
@@ -93,8 +139,9 @@ export function AdminDashboardClient({ user, initial }: Props) {
           <div className="flex gap-2 flex-wrap">
             {tabs.map((label, i) => <button key={label} aria-pressed={tab === i}
               className={button + (tab === i ? " bg-rose-700 text-white" : "")}
-              onClick={() => { setTab(i); setQuery(""); navigate(0, ""); }}>{label}</button>)}
+              onClick={() => { setTab(i); setQuery(""); navigate(0, "", i); }}>{label}</button>)}
           </div>
+          {tab === 3 ? <DonorManagement report={report} /> : <>
           <form className="flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); navigate(0, query); }}>
             <input className="bg-black rounded-lg p-2 min-w-0 grow border border-neutral-700" aria-label="Reference prefix"
               placeholder="Filter by reference prefix" pattern="[0-9a-f\-]*" value={query} maxLength={36}
@@ -121,10 +168,11 @@ export function AdminDashboardClient({ user, initial }: Props) {
               <p className="text-neutral-400">Admin {l.admin_id ? ref(l.admin_id) : "removed"} · {stamp(l.created_at)} Dhaka</p>
             </article>)}
           </>}
+          </>}
           <div className="flex flex-wrap gap-3 items-center justify-between">
             <button className={button} disabled={!page} onClick={() => navigate(page - 1)}>Previous</button>
             <span>Page {page + 1}</span>
-            <button className={button} disabled={total <= 15} onClick={() => navigate(page + 1)}>Next</button>
+            <button className={button} disabled={tab === 3 ? (report?.total ?? 0) <= (page + 1) * 15 : total <= 15} onClick={() => navigate(page + 1)}>Next</button>
           </div>
         </section>
         <Modal isOpen={!!choice} onClose={() => !saving && setChoice(null)} title="Confirm admin action" size="sm">
