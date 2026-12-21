@@ -1,4 +1,5 @@
 "use client";
+import { DirectorySharing } from "./DirectorySharing";
 
 import { Inbox } from "../NotificationInbox";
 import type { Notice } from "../inbox";
@@ -358,6 +359,7 @@ export function DonorDashboardClient({
                     </>
                   )}
                   {availabilityError && <p role="alert">Could not verify availability. Refresh to check your status.</p>}
+                  {!donorProfile.is_demo && <DirectorySharing />}
                   <div className="text-xs text-neutral-400 space-y-1.5 leading-relaxed">
                     <p className="flex items-start gap-1.5">
                       <MapPin className="w-3.5 h-3.5 text-brand-400 shrink-0 mt-0.5" />
@@ -369,7 +371,7 @@ export function DonorDashboardClient({
                     <p className="flex items-start gap-1.5">
                       <Lock className="w-3.5 h-3.5 text-neutral-400 shrink-0 mt-0.5" />
                       <span>
-                        <strong className="text-neutral-200">Privacy:</strong> Only the requester can see your contact details during an active commitment. Your GPS coordinates stay private.
+                        Accepted requests share contact details with that requester separately. Your GPS coordinates stay private.
                       </span>
                     </p>
                   </div>

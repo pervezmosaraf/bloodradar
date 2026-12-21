@@ -448,7 +448,7 @@ export default function BecomeADonorPage() {
                 <div className="p-3.5 rounded-xl bg-blue-500/15 border border-blue-500/30 text-xs text-blue-200 flex items-start gap-2.5">
                   <Shield className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
                   <span className="leading-relaxed">
-                    <strong>Zero Coordinate Disclosure:</strong> Your exact GPS location and phone number are never exposed in public search results. Proximity search displays only approximate distance rounded to 0.5 km.
+                    Search shows only approximate distance. Sharing your name and mobile number with signed-in users is off by default. You can enable it in your donor dashboard.
                   </span>
                 </div>
 

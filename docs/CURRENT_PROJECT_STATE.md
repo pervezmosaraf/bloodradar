@@ -1,5 +1,9 @@
 # BloodRadar project state
 
+## Optional directory contacts
+
+Migration 20261221000002 adds a separate donor preference, off by default. Active members can see a consenting available donor’s name and phone in new searches. Revoking removes access on subsequent searches. Emergency commitments remain separate. Run tests/directory.sh through tests/phase8-local.sh.
+
 ## Locked request expiry, 21 December 2026
 
 The dashboard could show an expired request while the worker still skipped its locked database row. Migration 20261221000001 extends expiry selection, the row-lock recheck and retry handling to locked requests. Only the trusted worker can use the new transition after the deadline. The existing close trigger releases slots. Search expansion remains restricted to open requests. The isolated regression checks history, cooldown, slot release and the expiry notice.

@@ -13,6 +13,7 @@ import { createClient } from "@/lib/supabase/client";
 import { BLOOD_GROUPS, BloodGroup } from "@/lib/constants/bloodGroups";
 import {
   Search,
+  Phone,
   MapPin,
   Shield,
   Heart,
@@ -37,6 +38,8 @@ const LocationPickerMap = dynamic(() => import("@/components/map/LocationPickerM
 interface DonorSearchResult {
   id: string;
   label: string;
+  contact_name: string | null;
+  contact_phone: string | null;
   blood_group: string;
   is_available: boolean;
   distance_km: number;
@@ -65,7 +68,25 @@ function FindDonorsContent() {
     setSearchCoords({ lat, lng });
   };
 
+  const searchVersion = React.useRef(0);
+  useEffect(() => {
+    let current: string | null | undefined;
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      const next = session?.user.id ?? null;
+      if (event === "SIGNED_OUT" || (current !== undefined && current !== next)) {
+        searchVersion.current++;
+        setResults([]);
+        setHasSearched(false);
+        setLoading(false);
+      }
+      current = next;
+    });
+    return () => data.subscription.unsubscribe();
+  }, [supabase]);
+
   const handleSearch = async () => {
+    const version = ++searchVersion.current;
+    setResults([]);
     setLoading(true);
     setError(null);
     setHasSearched(true);
@@ -79,6 +100,7 @@ function FindDonorsContent() {
         p_blood_group: selectedGroup === "All" ? null : selectedGroup,
       });
 
+      if (version !== searchVersion.current) return;
       if (rpcError) {
         setError(
           rpcError.code === "PT429"
@@ -90,10 +112,11 @@ function FindDonorsContent() {
         setResults((data as DonorSearchResult[]) || []);
       }
     } catch {
+      if (version !== searchVersion.current) return;
       setError( "Search failed. Please verify your connection.");
       setResults([]);
     } finally {
-      setLoading(false);
+      if (version === searchVersion.current) setLoading(false);
     }
   };
 
@@ -197,7 +220,7 @@ function FindDonorsContent() {
         <div className="p-4 rounded-xl bg-blue-500/15 border border-blue-500/30 text-xs text-blue-200 flex items-start gap-3 shadow-sm">
           <Shield className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
           <p className="leading-relaxed">
-            <strong>Privacy Safeguard:</strong> Individual donor GPS coordinates and personal phone numbers are never publicly disclosed. The directory renders only approximate distance (e.g. <code>~2.5 km away</code>). Direct contact is revealed strictly upon bilateral acceptance of an emergency request.
+            Signed-in members can see names and mobile numbers only when donors choose to share them in their dashboard. Distances are approximate.
           </p>
         </div>
 
@@ -243,9 +266,9 @@ function FindDonorsContent() {
                         <div className="w-10 h-10 rounded-full bg-brand-500/15 text-brand-400 flex items-center justify-center font-bold text-sm border border-brand-500/30">
                           {donor.blood_group}
                         </div>
-                        <div>
-                          <p className="font-bold text-sm text-white">{donor.label}</p>
-                          <p className="text-xs text-neutral-400">Dhaka Proximity Hub</p>
+                        <div className="min-w-0">
+                          <p className="font-bold text-sm text-white [overflow-wrap:anywhere]">{donor.contact_name || donor.label}</p>
+                          <p className="text-xs text-neutral-400">{donor.contact_name ? "Registered donor" : "Contact private"}</p>
                         </div>
                       </div>
                       <Badge variant="danger" size="sm">
@@ -253,6 +276,12 @@ function FindDonorsContent() {
                       </Badge>
                     </div>
 
+                    {donor.contact_name && donor.contact_phone && /^01[3-9]\d{8}$/.test(donor.contact_phone) && (
+                      <a href={`tel:${donor.contact_phone}`} className="flex items-center justify-between rounded-lg bg-emerald-500/15 p-3 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/25">
+                        {donor.contact_phone}
+                        <span className="flex items-center gap-2"><Phone size={16} /> Call</span>
+                      </a>
+                    )}
                     <div className="pt-2 border-t border-neutral-800 flex items-center justify-between text-xs">
                       <span className="text-neutral-300 flex items-center gap-1 font-medium">
                         <MapPin className="w-3.5 h-3.5 text-neutral-500" />
