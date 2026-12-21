@@ -109,6 +109,9 @@ describe("Phase 1 Verification Suite", () => {
         disclaimerAccepted: true,
       };
       const returning = { ...validDonor, email: undefined, password: undefined };
+      assert.equal(donorRegistrationSchema.parse(validDonor).shareDirectoryContact, false);
+      assert.equal(donorProfileServerSchema.parse({ ...returning, shareDirectoryContact: true }).shareDirectoryContact, true);
+      assert.equal(donorProfileServerSchema.safeParse({ ...returning, shareDirectoryContact: "true" }).success, false);
       assert.equal(donorProfileServerSchema.safeParse(returning).success, true);
       assert.equal(donorRegistrationSchema.safeParse(returning).success, false);
       assert.equal(donorProfileServerSchema.safeParse({ ...returning, latitude: 0 }).success, false);

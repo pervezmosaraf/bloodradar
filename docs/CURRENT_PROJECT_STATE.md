@@ -2,6 +2,8 @@
 
 ## Optional directory contacts
 
+Registration offers a separate, unchecked sharing box. A one-hour browser draft keyed to the signup account can restore the checkbox after email verification. Only the final authenticated submission can enable sharing. Onboarding runs first, so a preference failure leaves registration intact and displays a warning. The existing consent RPC and dashboard switch remain in use.
+
 Migration 20261221000002 adds a separate donor preference, off by default. Active members can see a consenting available donor’s name and phone in new searches. Revoking removes access on subsequent searches. Emergency commitments remain separate. Run tests/directory.sh through tests/phase8-local.sh.
 
 ## Locked request expiry, 21 December 2026

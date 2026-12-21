@@ -24,7 +24,6 @@ import {
   Calendar,
   Weight,
   MapPin,
-  Shield,
   AlertCircle,
   CheckCircle2,
   Loader2,
@@ -60,6 +59,7 @@ export default function BecomeADonorPage() {
     longitude: 0,
     addressText: "",
     isAvailable: true,
+    shareDirectoryContact: false,
     disclaimerAccepted: false,
   });
 
@@ -72,10 +72,20 @@ export default function BecomeADonorPage() {
   const isMissingSupabase = !isSupabaseClientConfigured();
 
   const [account, setAccount] = useState<{ id: string; email: string } | null>(null);
+  const identity = useRef<string | null>(null);
   useEffect(() => {
     if (isMissingSupabase) return;
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       const user = session?.user;
+      const id = user?.id ?? null;
+      if (identity.current !== id) {
+        identity.current = id;
+        let checked = false;
+        try {
+          checked = !!id && Number(localStorage.getItem("directory-draft:" + id)) > Date.now();
+        } catch { /* Storage is optional. */ }
+        setFormData(prev => ({ ...prev, shareDirectoryContact: checked }));
+      }
       setAccount(user ? { id: user.id, email: user.email ?? "" } : null);
     });
     return () => data.subscription.unsubscribe();
@@ -195,9 +205,15 @@ export default function BecomeADonorPage() {
       }
 
       if (!userId || !hasActiveSession) {
+        // Restore only the visible checkbox for this account, never grant access here.
+        if (userId && formData.shareDirectoryContact) {
+          try {
+            localStorage.setItem("directory-draft:" + userId, String(Date.now() + 3600000));
+          } catch { /* The final form can still be completed manually. */ }
+        }
         // Confirmation required before session is returned
         setSuccessMessage(
-          "Check your inbox for a verification link, then sign in and open Become a Donor. You will need to re-enter your donor details and select your map location."
+          "Verify your email, sign in and open Become a Donor. Re-enter your details, select your location and review the optional sharing checkbox before submitting."
         );
         setIsSubmitting(false);
         return;
@@ -215,6 +231,7 @@ export default function BecomeADonorPage() {
         longitude: formData.longitude,
         addressText: formData.addressText,
         isAvailable: formData.isAvailable,
+        shareDirectoryContact: formData.shareDirectoryContact,
         disclaimerAccepted: formData.disclaimerAccepted,
       });
 
@@ -230,7 +247,12 @@ export default function BecomeADonorPage() {
         return;
       }
 
-      // Success! Redirect to donor dashboard
+      try { localStorage.removeItem("directory-draft:" + userId); } catch { /* Optional draft */ }
+      if (saveResult.sharingUnconfirmed) {
+        setSuccessMessage("Your donor profile was saved. We could not confirm contact sharing. Check the setting in your donor dashboard.");
+        setIsSubmitting(false);
+        return;
+      }
       router.push("/dashboard/donor");
       router.refresh();
     } catch {
@@ -444,13 +466,20 @@ export default function BecomeADonorPage() {
                   />
                 </div>
 
-                {/* Privacy Safeguard Notice */}
-                <div className="p-3.5 rounded-xl bg-blue-500/15 border border-blue-500/30 text-xs text-blue-200 flex items-start gap-2.5">
-                  <Shield className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
-                  <span className="leading-relaxed">
-                    Search shows only approximate distance. Sharing your name and mobile number with signed-in users is off by default. You can enable it in your donor dashboard.
+                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-blue-500/30 bg-blue-500/15 p-4">
+                  <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-brand-500"
+                    checked={formData.shareDirectoryContact} disabled={isSubmitting}
+                    onChange={e => {
+                      handleChange("shareDirectoryContact", e.target.checked);
+                      if (account && !e.target.checked) {
+                        try { localStorage.removeItem("directory-draft:" + account.id); } catch { /* Optional draft */ }
+                      }
+                    }} />
+                  <span className="text-xs leading-relaxed text-blue-200">
+                    <strong className="mb-1 block text-sm text-white">Share my name and mobile number in Find Donors (optional)</strong>
+                    When I’m available, anyone signed in can see my full name and mobile number and call me before I accept a request. I can turn sharing off in my donor dashboard. My exact location stays private.
                   </span>
-                </div>
+                </label>
 
                 <Button
                   type="submit"

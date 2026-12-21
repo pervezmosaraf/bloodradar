@@ -8,6 +8,7 @@ import {
 
 export interface SaveDonorProfileResult {
   success: boolean;
+  sharingUnconfirmed?: boolean;
   error?: string;
   fieldErrors?: Record<string, string>;
 }
@@ -110,5 +111,13 @@ export async function saveDonorProfile(
     };
   }
 
+  if (parsed.shareDirectoryContact) {
+    try {
+      const { data, error } = await supabase.rpc("my_directory_sharing", { p_share: true });
+      if (error || data !== true) return { success: true, sharingUnconfirmed: true };
+    } catch {
+      return { success: true, sharingUnconfirmed: true };
+    }
+  }
   return { success: true };
 }
