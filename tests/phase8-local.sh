@@ -57,6 +57,7 @@ done
 "${sql[@]}" -f supabase/migrations/20261221000001_locked_expiry.sql
 "${sql[@]}" -f supabase/migrations/20261221000002_directory_consent.sql
 "${sql[@]}" -f supabase/migrations/20261221000003_admin_donors.sql
+"${sql[@]}" -f supabase/migrations/20261221000004_incomplete_donors.sql
 "${sql[@]}" -f tests/phase8-fixtures.sql
 run_as() {
   local actor="00000000-0000-4000-8000-$(printf '%012d' "$1")"

@@ -1,5 +1,9 @@
 # BloodRadar project state
 
+## Incomplete Donor Profiles
+
+Migration 20261221000004 adds a separate read-only report for active admins. It uses the stored profile role and absence of a donor record, independent of email verification. It separates test accounts and returns 15 entries per page. The timestamp is account creation in Dhaka time. Local regression covers permissions, test separation, pagination and completed donor exclusion.
+
 ## Donor Management
 
 Migration 20261221000003 restricts the read-only roster to active admins in the same test scope. It excludes demos, counts donor creation dates in Dhaka time and groups trimmed, lowercased area notes. Availability excludes inactive, paused and cooldown accounts. Admins can see contact details even with directory sharing off. No coordinates or medical history are returned. The local directory tests cover role denial, scope, pagination and area counts.

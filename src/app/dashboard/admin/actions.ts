@@ -20,6 +20,19 @@ export type DonorReport = {
     available: boolean; sharing: boolean; area: string }[];
 };
 
+export type IncompleteReport = {
+  total: number;
+  entries: Pick<DonorReport["entries"][number], "id" | "name" | "phone" | "created_at">[];
+};
+
+export async function incompleteReport(page: number): Promise<IncompleteReport | null> {
+  await requireDashboardRole(["admin"]);
+  if (!Number.isInteger(page) || page < 0 || page > 100000) return null;
+  const db = await createServerSupabaseClient();
+  const { data, error } = await db.rpc("admin_incomplete_donors", { p_page: page });
+  return error ? null : data;
+}
+
 export async function donorReport(page: number): Promise<DonorReport | null> {
   await requireDashboardRole(["admin"]);
   if (!Number.isInteger(page) || page < 0 || page > 100000) return null;

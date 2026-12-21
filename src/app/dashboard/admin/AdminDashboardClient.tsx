@@ -7,7 +7,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { useVisiblePolling } from "@/lib/hooks/useVisiblePolling";
 import type { UserRole } from "@/types/database.types";
-import { moderate, overview, donorReport, type DonorReport, type Overview } from "./actions";
+import { moderate, overview, donorReport, incompleteReport, type IncompleteReport, type DonorReport, type Overview } from "./actions";
 
 type Props = { user: { email: string; role: UserRole; fullName: string }; initial: Overview | null };
 type Choice = { id: string; action: string };
@@ -15,7 +15,7 @@ const stamp = (value: string) => new Date(value).toLocaleString("en-GB", {
   timeZone: "Asia/Dhaka", dateStyle: "medium", timeStyle: "short",
 });
 const ref = (id: string) => id.slice(0, 8);
-const tabs = ["Requests", "Accounts", "Audit log", "Donor Management"];
+const tabs = ["Requests", "Accounts", "Audit log", "Donor Management", "Incomplete Donor Profiles"];
 const line = "flex flex-wrap justify-between items-center gap-3 py-4 border-t border-neutral-800";
 const button = "rounded-lg border border-neutral-700 hover:border-rose-500 px-3 py-2 disabled:opacity-40 capitalize";
 const messages = new Map(Object.entries({
@@ -24,6 +24,22 @@ const messages = new Map(Object.entries({
   busy: "Suspension blocked. This account has an active emergency commitment, request or pending donation confirmation.",
   unavailable: "This record cannot be changed.",
 }));
+
+function IncompleteProfiles({ report }: { report: IncompleteReport | null }) {
+  if (!report) return <p role="status">Waiting for donor profiles. Select Refresh to retry.</p>;
+  return <section aria-label="Incomplete Donor Profiles" className="space-y-4">
+    <div>
+      <h2 className="text-lg font-semibold">Incomplete Donor Profiles ({report.total})</h2>
+      <p className="text-neutral-400 text-xs">These accounts have not finished donor registration. Contact details are for admins only.</p>
+    </div>
+    {!report.entries.length && <p>{report.total ? "Return to the previous page." : "No incomplete donor profiles."}</p>}
+    {report.entries.map(d => <article key={d.id} className="grid gap-3 sm:grid-cols-3 border-t border-neutral-800 pt-4">
+      <div><p className="text-xs text-neutral-400">Name</p><h3 className="font-semibold break-all">{d.name || "Not provided"}</h3></div>
+      <div><p className="text-xs text-neutral-400">Mobile</p><p className="tabular-nums break-all">{d.phone || "Not provided"}</p></div>
+      <div><p className="text-xs text-neutral-400">Account created</p><p>{stamp(d.created_at)} Dhaka</p></div>
+    </article>)}
+  </section>;
+}
 
 function DonorManagement({ report }: { report: DonorReport | null }) {
   if (!report) return <p role="status">Waiting for donor data. Select Refresh to retry.</p>;
@@ -67,6 +83,7 @@ function DonorManagement({ report }: { report: DonorReport | null }) {
 export function AdminDashboardClient({ user, initial }: Props) {
   const [data, setData] = useState(initial);
   const [report, setReport] = useState<DonorReport | null>(null);
+  const [pending, setPending] = useState<IncompleteReport | null>(null);
   const [tab, setTab] = useState(0);
   const [page, setPage] = useState(0);
   const [filter, setFilter] = useState("");
@@ -79,6 +96,11 @@ export function AdminDashboardClient({ user, initial }: Props) {
 
   async function load(n = page, prefix = filter, view = tab) {
     const token = ++seq.current;
+    if (view === 4) {
+      const next = await incompleteReport(n).catch(() => null);
+      if (token === seq.current) setPending(next);
+      return !!next;
+    }
     if (view === 3) {
       const next = await donorReport(n).catch(() => null);
       if (token === seq.current) setReport(next);
@@ -95,6 +117,7 @@ export function AdminDashboardClient({ user, initial }: Props) {
     setData(null);
     setNotice("");
     setReport(null);
+    setPending(null);
     void load(n, prefix, view);
   }
   function control(id: string, action: string) {
@@ -109,7 +132,8 @@ export function AdminDashboardClient({ user, initial }: Props) {
     setSaving(false);
     setChoice(null);
   }
-  const total = data ? [data.requests, data.users, data.logs][tab].length : 0;
+  const total = data ? [data.requests, data.users, data.logs][tab]?.length ?? 0 : 0;
+  const roster = tab === 4 ? pending : report;
   const worker = data?.worker;
   return (
     <div className="min-h-screen flex flex-col bg-black text-neutral-100">
@@ -141,7 +165,7 @@ export function AdminDashboardClient({ user, initial }: Props) {
               className={button + (tab === i ? " bg-rose-700 text-white" : "")}
               onClick={() => { setTab(i); setQuery(""); navigate(0, "", i); }}>{label}</button>)}
           </div>
-          {tab === 3 ? <DonorManagement report={report} /> : <>
+          {tab === 4 ? <IncompleteProfiles report={pending} /> : tab === 3 ? <DonorManagement report={report} /> : <>
           <form className="flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); navigate(0, query); }}>
             <input className="bg-black rounded-lg p-2 min-w-0 grow border border-neutral-700" aria-label="Reference prefix"
               placeholder="Filter by reference prefix" pattern="[0-9a-f\-]*" value={query} maxLength={36}
@@ -172,7 +196,7 @@ export function AdminDashboardClient({ user, initial }: Props) {
           <div className="flex flex-wrap gap-3 items-center justify-between">
             <button className={button} disabled={!page} onClick={() => navigate(page - 1)}>Previous</button>
             <span>Page {page + 1}</span>
-            <button className={button} disabled={tab === 3 ? (report?.total ?? 0) <= (page + 1) * 15 : total <= 15} onClick={() => navigate(page + 1)}>Next</button>
+            <button className={button} disabled={tab >= 3 ? (roster?.total ?? 0) <= (page + 1) * 15 : total <= 15} onClick={() => navigate(page + 1)}>Next</button>
           </div>
         </section>
         <Modal isOpen={!!choice} onClose={() => !saving && setChoice(null)} title="Confirm admin action" size="sm">

@@ -1,5 +1,7 @@
 # BloodRadar handover
 
+Admin Dashboard → Incomplete Donor Profiles shows donor accounts with no donor record. Refresh after onboarding to verify the account leaves this list.
+
 Admin Dashboard → Donor Management lists completed donor registrations. Use an isolated test admin to verify the report. Contact access here is independent of directory sharing.
 
 Directory contacts require donor opt-in during registration or in the donor dashboard. Verify both anonymous and signed-in searches and repeat after revoking consent. Never call a donor during testing.
