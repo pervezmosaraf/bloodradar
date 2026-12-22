@@ -3,12 +3,13 @@
 import { requireDashboardRole } from "@/lib/auth/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { z } from "zod";
+import { canReadDeliveryReport } from "@/lib/deliveryAccess";
 
 export async function deliveryReport():Promise<string>{
   await requireDashboardRole(["admin"]);
   const db=await createServerSupabaseClient();
   const {data,error}=await db.rpc("ops_status");
-  if(error||data?.role!=="super"||data.strong!==true||data.test!==false)return "Not authorized.";
+  if (error || !canReadDeliveryReport(data)) return "Not authorized.";
   const token=process.env.BREVO_API_KEY;
   if(!token)return "Delivery reporting is not connected.";
   const res=await fetch("https://api.brevo.com/v3/smtp/statistics/aggregatedReport?days=7",{

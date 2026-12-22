@@ -1,5 +1,7 @@
 # BloodRadar project state
 
+Delivery reporting accepts a verified active production Super Admin session without requiring MFA enrollment. Existing enrolled accounts still complete their normal sign-in challenge. Sensitive mutations retain their AAL2 requirements.
+
 ## Operations console, phases 13–24
 
 Migration 20261222000001 adds staff scopes, administration reports, a private support queue, member announcements, site settings and a separate data access log. Roles apply to existing admin accounts. Super Admin can reassign other staff, never the owner. Moderators review requests and tickets, support handles tickets and analysts receive aggregate reports. The operator's stored role and active status control access. Verified authenticators require AAL2. Enrollment is self-service. Sensitive new mutations require AAL2 even before enrollment.

@@ -1,4 +1,5 @@
 "use client";
+import { canReadDeliveryReport } from "@/lib/deliveryAccess";
 import { useEffect, useState, useRef } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -816,14 +817,8 @@ export function Console({ user, session }: { user: User; session: Session }) {
                     </button>
                   </form>
                 )}
-                {tab === "notifications" && (
-                  <MailReport
-                    enabled={
-                      session.strong &&
-                      session.role === "super" &&
-                      !session.test
-                    }
-                  />
+                {tab === "notifications" && canReadDeliveryReport(session) && (
+                  <MailReport />
                 )}
                 {tab === "notifications" && (
                   <form onSubmit={submit("announce")} className={panel}>

@@ -1,5 +1,19 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { canReadDeliveryReport } from "../src/lib/deliveryAccess";
+
+it("allows only production Super Admin delivery reads at either assurance level", () => {
+  for (const strong of [true, false]) {
+    assert.equal(canReadDeliveryReport({role:"super",test:false,strong}),true);
+    assert.equal(canReadDeliveryReport({role:"super",test:true,strong}),false);
+    for (const role of ["admin","analyst","support","moderator","challenge","donor","requester"]) {
+      assert.equal(canReadDeliveryReport({role,test:false,strong}),false);
+    }
+  }
+  for (const invalid of [null,undefined,{}, {role:"super"},{role:"super",test:"false"}]) {
+    assert.equal(canReadDeliveryReport(invalid),false);
+  }
+});
 import {
   BLOOD_GROUPS,
   BLOOD_COMPATIBILITY,
