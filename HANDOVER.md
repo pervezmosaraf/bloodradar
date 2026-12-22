@@ -1,5 +1,7 @@
 # BloodRadar handover
 
+Use /admin/login for staff. The form validates the active profile before saving a staff session. A member account entered here receives a role-specific message.
+
 The administration sidebar opens reports, operational controls, role management and authenticator enrollment. The original active production administrator is the sole Super Admin. Set up Two-factor login in a private browser. Keep recovery material private. Do not send test announcements to real users. See the operations section of the project state for verification and limitations.
 
 Admin Dashboard → Incomplete Donor Profiles shows donor accounts with no donor record. Refresh after onboarding to verify the account leaves this list.

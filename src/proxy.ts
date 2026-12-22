@@ -50,7 +50,7 @@ export async function proxy(request: NextRequest) {
   if (pathname.startsWith("/dashboard")) {
     if (!user) {
       const loginUrl = request.nextUrl.clone();
-      loginUrl.pathname = "/login";
+      loginUrl.pathname = pathname.startsWith("/dashboard/admin") ? "/admin/login" : "/login";
       return redirect(loginUrl);
     }
 
@@ -62,7 +62,7 @@ export async function proxy(request: NextRequest) {
 
     if (!profile || !profile.is_active) {
       const loginUrl = request.nextUrl.clone();
-      loginUrl.pathname = "/login";
+      loginUrl.pathname = pathname.startsWith("/dashboard/admin") ? "/admin/login" : "/login";
       return redirect(loginUrl);
     }
 
@@ -70,7 +70,7 @@ export async function proxy(request: NextRequest) {
 
     if (pathname.startsWith("/dashboard/admin") && profile.role !== "admin") {
       const redirectUrl = request.nextUrl.clone();
-      redirectUrl.pathname = expectedPath;
+      redirectUrl.pathname = "/admin/login";
       return redirect(redirectUrl);
     }
 

@@ -93,6 +93,7 @@ export default function Recovery() {
       {!db && <Link className="block text-rose-300 underline" href="/login">
         {completed ? "Sign in with your new password" : "Sign in or request a fresh reset link"}
       </Link>}
+      {!db && <Link className="block underline" href="/admin/login">Admin sign-in</Link>}
     </main>
   );
 }
