@@ -18,17 +18,24 @@ function recoveryClient() {
   );
 }
 export default function Recovery() {
+  const [saving, setSaving] = useState(false);
+  const [completed, setCompleted] = useState(false);
   const [db, set] = useState<ReturnType<typeof recoveryClient> | null>(null),
     [message, say] = useState(
       "Open the recovery link in your email to continue.",
     );
   useEffect(() => {
     const timer = setTimeout(() => {
+      if (new URLSearchParams(location.hash.slice(1)).has("error") || new URLSearchParams(location.search).has("error")) {
+        history.replaceState(null, "", location.pathname);
+        say("This link is invalid or expired. Request a new link on the sign-in page.");
+        return;
+      }
       const instance = recoveryClient();
       instance.auth.onAuthStateChange((event, session) => {
         if (event === "PASSWORD_RECOVERY" && session) {
           set(instance);
-          say("Choose a new password.");
+          say("Choose a new password of at least 12 characters. Enter it twice and select Change password.");
         }
       });
     }, 0);
@@ -47,18 +54,22 @@ export default function Recovery() {
               say("Passwords do not match.");
               return;
             }
-            const { error } = await db.auth.updateUser({
-              password: String(form.get("password")),
-            });
-            if (error) {
-              say(
-                "Unable to change password. Check the link or try a stronger password.",
-              );
-              return;
+            setSaving(true);
+            try {
+              const { error } = await db.auth.updateUser({ password: String(form.get("password")) });
+              if (error) {
+                say(error.code === "same_password" ? "Use a different password." : "Could not change the password. Try a stronger password or request a fresh link.");
+                return;
+              }
+              set(null);
+              setCompleted(true);
+              say("Password changed. Sign in again.");
+              await db.auth.signOut({ scope: "local" }).catch(() => {});
+            } catch {
+              say("Could not verify the change. Check your connection and try signing in.");
+            } finally {
+              setSaving(false);
             }
-            await db.auth.signOut({ scope: "local" });
-            set(null);
-            say("Password changed. Sign in again.");
           }}
           className="space-y-3"
         >
@@ -76,12 +87,12 @@ export default function Recovery() {
               required
             />
           ))}
-          <button className="p-3 rounded bg-rose-700">Change password</button>
+          <button disabled={saving} className="p-3 rounded bg-rose-700">{saving ? "Saving…" : "Change password"}</button>
         </form>
       )}
-      <Link className="block" href="/login">
-        Sign in
-      </Link>
+      {!db && <Link className="block text-rose-300 underline" href="/login">
+        {completed ? "Sign in with your new password" : "Sign in or request a fresh reset link"}
+      </Link>}
     </main>
   );
 }

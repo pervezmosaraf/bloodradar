@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { createClient as recoveryClient } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Footer } from "@/components/navigation/Footer";
@@ -20,6 +21,32 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [sending, setSending] = useState(false);
+  async function requestReset() {
+    const address = email.trim();
+    setNotice("");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+      setError("Enter your account email above to request a reset link.");
+      return;
+    }
+    setSending(true);
+    setError(null);
+    try {
+      const client = recoveryClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+        auth: { storageKey: "br-reset-request", flowType: "implicit", persistSession: false, detectSessionInUrl: false, autoRefreshToken: false },
+      });
+      const { error } = await client.auth.resetPasswordForEmail(address, {
+        redirectTo: new URL("/reset-password", window.location.origin).href,
+      });
+      if (error) throw error;
+      setNotice("If the account exists, check Inbox and Spam. Open only the newest reset email and choose a new password.");
+    } catch {
+      setError("Unable to request a reset right now. Please wait a minute and try again.");
+    } finally {
+      setSending(false);
+    }
+  }
   const isMissingSupabase = !isSupabaseClientConfigured();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -125,6 +152,7 @@ export default function LoginPage() {
                 <Input
                   label="Email Address"
                   type="email"
+                  autoComplete="username"
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => {
@@ -138,6 +166,7 @@ export default function LoginPage() {
                 <Input
                   label="Password"
                   type="password"
+                  autoComplete="current-password"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => {
@@ -153,7 +182,7 @@ export default function LoginPage() {
                   variant="primary"
                   fullWidth
                   size="md"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || sending}
                   className="font-bold text-sm shadow-md"
                 >
                   {isSubmitting ? (
@@ -166,6 +195,13 @@ export default function LoginPage() {
                   )}
                 </Button>
 
+                <div className="space-y-2 text-sm">
+                  <button className="text-rose-300 underline" type="button" disabled={sending || isSubmitting} onClick={requestReset}>
+                    {sending ? "Requesting…" : "Forgot password? Send reset link"}
+                  </button>
+                  <p className="text-xs text-neutral-400">Use the exact account email. If your admin address includes +admin, keep it before the @ sign.</p>
+                  {notice && <p role="status" className="text-emerald-300">{notice}</p>}
+                </div>
                 <div className="pt-4 border-t border-neutral-800 text-center text-xs text-neutral-400 space-y-2">
                   <p>
                     Don&apos;t have an account?{" "}
