@@ -18,7 +18,7 @@ export function MailReport() {
           try {
             set(await deliveryReport());
           } catch {
-            set("Provider unavailable.");
+            set("Dashboard request failed. Refresh and sign in again.");
           }
         }}
       >

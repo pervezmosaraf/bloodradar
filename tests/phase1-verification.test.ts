@@ -357,3 +357,28 @@ describe("Phase 1 Verification Suite", () => {
     });
   });
 });
+import { readBrevoReport } from "../src/lib/brevoReport";
+
+it("reads seven-day totals with trimmed credentials, including zero counts", async () => {
+  const result = await readBrevoReport(" test\r\n", async (url, options) => {
+    assert.match(String(url), /aggregatedReport\?days=7$/);
+    assert.equal(new Headers(options?.headers).get("api-key"), "test");
+    assert.equal(options?.cache, "no-store");
+    return Response.json({requests:4, delivered:3, hardBounces:1, softBounces:0, blocked:0});
+  });
+  assert.equal(result, "requests 4 · delivered 3 · hardBounces 1 · softBounces 0 · blocked 0");
+});
+
+it("distinguishes provider errors without returning private details", async () => {
+  for (const [status,message,pattern] of [
+    [401,"unrecognized IP address",/server IP/], [401,"invalid",/401/],
+    [403,"forbidden",/403/], [429,"limited",/rate limit/], [503,"busy",/503/],
+    [200,"missing totals",/format/]
+  ] as const) {
+    const result = await readBrevoReport("secret", async () => Response.json({message:message+" secret"},{status}));
+    assert.match(result, pattern);
+    assert.doesNotMatch(result, /secret/);
+  }
+  assert.match(await readBrevoReport("  "), /not connected/);
+  assert.match(await readBrevoReport("test", async () => {throw Error("secret")}), /connect to Brevo/);
+});
