@@ -1,9 +1,8 @@
-import React from "react";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Footer } from "@/components/navigation/Footer";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
-import { Activity, ShieldCheck, Heart, Radio } from "lucide-react";
+import { Activity, Radio } from "lucide-react";
 
 export default function AboutPage() {
   return (

@@ -7,7 +7,7 @@ import type { Notice } from "../inbox";
 import { DonationPanel } from "../DonationPanel";
 import { type Donation, donationProgress } from "../donations";
 
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Footer } from "@/components/navigation/Footer";

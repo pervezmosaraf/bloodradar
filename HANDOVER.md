@@ -1,3 +1,5 @@
+[Release checks, scheduled tasks and recovery](docs/DELIVERY.md)
+
 # BloodRadar handover
 
 Use /admin/login for staff. The form validates the active profile before saving a staff session. A member account entered here receives a role-specific message.
@@ -16,7 +18,7 @@ For locked requests, verify expiry using the stored status after a scheduled swe
 
 ## Ownership and release
 
-The production branch is main. The approved Supabase project is already populated. Provisioning a permanent administrator requires the owner's choice of a verified identity. Never promote an account solely on the basis of its email address. The owner retains a separate working snapshot, original migration history and maintenance toolkit. Compare the snapshot before synchronizing. Never overwrite a divergent file.
+The production branch is main. The approved Supabase project is already populated. The permanent Super Admin is provisioned. Never promote an account solely on the basis of its email address. The owner retains a separate working snapshot, original migration history and maintenance toolkit. Compare the snapshot before synchronizing. Never overwrite a divergent file.
 
 ## Runtime
 

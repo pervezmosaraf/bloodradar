@@ -1,4 +1,3 @@
-import React from "react";
 import { requireDashboardRole } from "@/lib/auth/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { Console } from "./Console";

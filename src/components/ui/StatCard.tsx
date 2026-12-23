@@ -1,4 +1,4 @@
-import React, { ReactNode } from "react";
+import { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { ArrowUpRight, ArrowDownRight } from "lucide-react";
 

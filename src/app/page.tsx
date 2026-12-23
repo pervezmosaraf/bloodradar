@@ -1,9 +1,7 @@
-import React from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Footer } from "@/components/navigation/Footer";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent } from "@/components/ui/Card";
 import { StatCard } from "@/components/ui/StatCard";
 import { Badge } from "@/components/ui/Badge";
 import { HeroRadarVisual } from "@/components/radar/HeroRadarVisual";
@@ -16,11 +14,7 @@ import {
   Lock,
   Heart,
   Users,
-  CheckCircle2,
   Database,
-  ArrowRight,
-  PhoneCall,
-  MapPin,
 } from "lucide-react";
 import { getPlatformStatistics } from "@/lib/services/stats";
 

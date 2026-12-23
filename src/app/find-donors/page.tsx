@@ -18,12 +18,9 @@ import {
   MapPin,
   Shield,
   Heart,
-  Navigation,
   Loader2,
   Users,
   AlertCircle,
-  Clock,
-  Sparkles,
 } from "lucide-react";
 
 // Dynamically import LocationPickerMap client-side

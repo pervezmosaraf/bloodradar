@@ -16,15 +16,11 @@ it("allows only production Super Admin delivery reads at either assurance level"
 });
 import {
   BLOOD_GROUPS,
-  BLOOD_COMPATIBILITY,
   isBloodCompatible,
   getCompatibleDonorGroups,
-  BloodGroup,
 } from "../src/lib/constants/bloodGroups";
 import {
   phoneSchema,
-  loginSchema,
-  registerSchema,
   donorProfileServerSchema,
   donorRegistrationSchema,
 } from "../src/lib/validators/auth";

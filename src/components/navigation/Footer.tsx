@@ -1,8 +1,8 @@
 "use client";
-import React, {useState,useEffect} from "react";
-import {preferences} from "@/lib/sitePreferences";
+import { useState, useEffect } from "react";
+import { preferences } from "@/lib/sitePreferences";
 import Link from "next/link";
-import { Activity, Heart, Shield, PhoneCall } from "lucide-react";
+import { Activity, Shield, PhoneCall } from "lucide-react";
 
 export function Footer() {
   const [config,setConfig]=useState<Record<string,string>>({});

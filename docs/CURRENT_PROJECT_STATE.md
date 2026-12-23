@@ -1,5 +1,7 @@
 # BloodRadar project state
 
+See [23 December release and recovery evidence](DELIVERY.md). The Super Admin account and restricted Brevo reporting are live. The earlier setup notes below describe historical conditions.
+
 Delivery reporting accepts a verified active production Super Admin session without requiring MFA enrollment. Existing enrolled accounts still complete their normal sign-in challenge. Sensitive mutations retain their AAL2 requirements.
 
 ## Operations console, phases 13–24
@@ -51,7 +53,7 @@ A fresh custom-format logical backup of public, internal, auth and storage was p
 
 New confirmations target the production login page. Signed-in donors can finish onboarding without entering a password again. No location or medical draft is stored before sign-in. Keep automatic confirmation until custom SMTP can deliver to public recipients. Verify delivery to a non-team mailbox and reject sign-in before confirmation when switching the provider setting. Existing automatically confirmed addresses still need separate proof.
 
-## Outstanding operational choices
+## Historical notes from 20 December
 
 - Verify the designated owner through a separate trusted channel before provisioning. Keep owner contact details and account state out of Git.
 - The public search uses approximate distances, ephemeral references and an IP quota. Sparse results can still indicate approximate areas. People behind one gateway share a quota. In-app notices do not provide SMS or email delivery.

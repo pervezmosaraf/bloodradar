@@ -1,4 +1,4 @@
-import { registerSchema, donorRegistrationSchema, isAtLeast18, calculateCooldown } from "../src/lib/validators/auth";
+import { registerSchema, donorRegistrationSchema, calculateCooldown } from "../src/lib/validators/auth";
 import * as assert from "assert/strict";
 
 console.log("=== BloodRadar Auth & Donor Validation Verification ===");

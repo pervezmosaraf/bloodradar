@@ -1,6 +1,6 @@
 "use client";
 
-import React, { SelectHTMLAttributes, forwardRef, ReactNode } from "react";
+import { SelectHTMLAttributes, forwardRef, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { ChevronDown } from "lucide-react";
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BLOOD_GROUPS, BloodGroup } from "../constants/bloodGroups";
+import { BLOOD_GROUPS } from "../constants/bloodGroups";
 
 export const phoneSchema = z
   .string()

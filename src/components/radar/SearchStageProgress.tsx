@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { Check, Radio, Clock, AlertTriangle } from "lucide-react";
 
 export interface SearchStageProgressProps {

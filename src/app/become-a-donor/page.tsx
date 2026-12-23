@@ -23,13 +23,11 @@ import {
   Lock,
   Phone,
   Calendar,
-  Weight,
   MapPin,
   AlertCircle,
   CheckCircle2,
   Loader2,
   ArrowRight,
-  Info,
 } from "lucide-react";
 
 // Client-only dynamic Leaflet map import

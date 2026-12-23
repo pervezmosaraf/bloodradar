@@ -1,6 +1,6 @@
 "use client";
 
-import React, { ButtonHTMLAttributes, forwardRef } from "react";
+import { ButtonHTMLAttributes, forwardRef } from "react";
 import { cn } from "@/lib/utils/cn";
 import { Loader2 } from "lucide-react";
 

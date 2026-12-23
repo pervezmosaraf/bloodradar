@@ -22,7 +22,7 @@ export interface ContactActionResult {
 }
 
 export async function submitContactMessage(
-  prevState: ContactActionResult | null,
+  _prevState: ContactActionResult | null,
   formData: FormData
 ): Promise<ContactActionResult> {
   const rawData = {

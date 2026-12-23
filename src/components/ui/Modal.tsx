@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, ReactNode } from "react";
+import { useEffect, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { X } from "lucide-react";
 

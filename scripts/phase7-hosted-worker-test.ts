@@ -517,7 +517,7 @@ async function run() {
     restoreDemo = undefined;
 
     // Verify no expansion beyond 10 km on subsequent sweep
-    const { data: extraRun, error: extraErr } = await adminClient.rpc("process_emergency_cascades", { p_batch_limit: 50 });
+    const { error: extraErr } = await adminClient.rpc("process_emergency_cascades", { p_batch_limit: 50 });
     assert(!extraErr, `Post-Stage-3 sweep failed: ${extraErr?.message}`);
     const { data: afterExtraReq } = await adminClient
       .from("blood_requests")
