@@ -33,6 +33,7 @@ const missingLocationTest = donorRegistrationSchema.safeParse({
   email: "donor@example.com",
   password: "securepassword123",
   dateOfBirth: "1998-04-12",
+  shareDirectoryContact: true,
   weightConfirmed: true,
   latitude: 0, // Not selected
   longitude: 0,
@@ -50,6 +51,7 @@ const underageTest = donorRegistrationSchema.safeParse({
   email: "young@example.com",
   password: "securepassword123",
   dateOfBirth: "2015-01-01", // Under 18
+  shareDirectoryContact: true,
   weightConfirmed: true,
   latitude: 23.75,
   longitude: 90.38,
@@ -72,6 +74,7 @@ const noDisclaimerTest = donorRegistrationSchema.safeParse({
   email: "donor@example.com",
   password: "securepassword123",
   dateOfBirth: "1990-01-01",
+  shareDirectoryContact: true,
   weightConfirmed: true,
   latitude: 23.75,
   longitude: 90.38,

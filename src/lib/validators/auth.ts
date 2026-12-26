@@ -86,7 +86,7 @@ export const donorRegistrationSchema = z.object({
     .min(3, "Area / Landmark Note is required (at least 3 characters)")
     .max(200, "Area / Landmark Note must be 200 characters or fewer"),
   isAvailable: z.boolean().default(true),
-  shareDirectoryContact: z.boolean().default(false),
+  shareDirectoryContact: z.boolean().refine(value => value, { message: "To register as a donor, agree to share your name and mobile number with signed-in members." }),
   disclaimerAccepted: z.boolean().refine((val) => val === true, {
     message: "You must agree to the medical eligibility declaration",
   }),

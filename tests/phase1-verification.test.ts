@@ -115,11 +115,16 @@ describe("Phase 1 Verification Suite", () => {
         latitude: 23.7465, // Dhanmondi
         longitude: 90.376,
         addressText: "Dhanmondi 27, Dhaka",
+        shareDirectoryContact: true,
         isAvailable: true,
         disclaimerAccepted: true,
       };
       const returning = { ...validDonor, email: undefined, password: undefined };
-      assert.equal(donorRegistrationSchema.parse(validDonor).shareDirectoryContact, false);
+      assert.equal(donorRegistrationSchema.parse(validDonor).shareDirectoryContact, true);
+      for (const shareDirectoryContact of [false, undefined, null, "true", 1]) {
+        assert.equal(donorRegistrationSchema.safeParse({ ...validDonor, shareDirectoryContact }).success, false);
+        assert.equal(donorProfileServerSchema.safeParse({ ...returning, shareDirectoryContact }).success, false);
+      }
       assert.equal(donorProfileServerSchema.parse({ ...returning, shareDirectoryContact: true }).shareDirectoryContact, true);
       assert.equal(donorProfileServerSchema.safeParse({ ...returning, shareDirectoryContact: "true" }).success, false);
       assert.equal(donorProfileServerSchema.safeParse(returning).success, true);
@@ -141,6 +146,7 @@ describe("Phase 1 Verification Suite", () => {
         latitude: 40.7128, // New York latitude
         longitude: -74.006,
         addressText: "New York, USA",
+        shareDirectoryContact: true,
         isAvailable: true,
         disclaimerAccepted: true,
       };

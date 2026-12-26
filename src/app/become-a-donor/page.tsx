@@ -217,7 +217,7 @@ export default function BecomeADonorPage() {
         }
         // Confirmation required before session is returned
         setSuccessMessage(
-          "Verify your email, sign in and open Become a Donor. Re-enter your details, select your location and review the optional sharing checkbox before submitting."
+          "Verify your email, sign in and open Become a Donor. Re-enter your details, select your location and confirm the required contact sharing agreement before submitting."
         );
         setIsSubmitting(false);
         return;
@@ -472,7 +472,7 @@ export default function BecomeADonorPage() {
 
                 <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-blue-500/30 bg-blue-500/15 p-4">
                   <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-brand-500"
-                    checked={formData.shareDirectoryContact} disabled={isSubmitting}
+                    required aria-invalid={!!fieldErrors.shareDirectoryContact} aria-describedby={fieldErrors.shareDirectoryContact ? "sharing-error" : undefined} checked={formData.shareDirectoryContact} disabled={isSubmitting}
                     onChange={e => {
                       handleChange("shareDirectoryContact", e.target.checked);
                       if (account && !e.target.checked) {
@@ -480,8 +480,13 @@ export default function BecomeADonorPage() {
                       }
                     }} />
                   <span className="text-xs leading-relaxed text-blue-200">
-                    <strong className="mb-1 block text-sm text-white">Share my name and mobile number in Find Donors (optional)</strong>
+                    <strong className="mb-1 block text-sm text-white">Share my name and mobile number in Find Donors (required)</strong>
                     When I’m available, anyone signed in can see my full name and mobile number and call me before I accept a request. I can turn sharing off in my donor dashboard. My exact location stays private.
+                    {fieldErrors.shareDirectoryContact && (
+                      <span id="sharing-error" role="alert" className="mt-2 block font-medium text-red-300">
+                        {fieldErrors.shareDirectoryContact}
+                      </span>
+                    )}
                   </span>
                 </label>
 

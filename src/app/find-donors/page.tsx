@@ -2,6 +2,7 @@
 import { preferences } from "@/lib/sitePreferences";
 
 import React, { useState, useEffect, Suspense } from "react";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/navigation/Navbar";
@@ -111,6 +112,7 @@ function FindDonorsContent() {
     lng: 90.4125,
   });
 
+  const [signedIn, setSignedIn] = useState(false);
   const [results, setResults] = useState<DonorSearchResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
@@ -131,6 +133,7 @@ function FindDonorsContent() {
         setHasSearched(false);
         setLoading(false);
       }
+      setSignedIn(Boolean(next));
       current = next;
     });
     return () => data.subscription.unsubscribe();
@@ -279,7 +282,7 @@ function FindDonorsContent() {
         <div className="p-4 rounded-xl bg-blue-500/15 border border-blue-500/30 text-xs text-blue-200 flex items-start gap-3 shadow-sm">
           <Shield className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
           <p className="leading-relaxed">
-            Signed-in members can see names and mobile numbers only when donors choose to share them. Distances are approximate.
+            Anyone can search. Sign in to open donor profiles. Names and phone numbers appear only with donor consent.
           </p>
         </div>
 
@@ -326,8 +329,8 @@ function FindDonorsContent() {
                           {donor.blood_group}
                         </div>
                         <div className="min-w-0">
-                          <p className="font-bold text-sm text-white [overflow-wrap:anywhere]">{donor.contact_name || donor.label}</p>
-                          <p className="text-xs text-neutral-400">{donor.contact_name ? "Registered donor" : "Contact private"}</p>
+                          <p className="font-bold text-sm text-white [overflow-wrap:anywhere]">{donor.label}</p>
+                          <p className="text-xs text-neutral-400">{signedIn ? "Registered donor" : "Sign in for details"}</p>
                         </div>
                       </div>
                       <Badge variant="danger" size="sm">
@@ -335,12 +338,6 @@ function FindDonorsContent() {
                       </Badge>
                     </div>
 
-                    {donor.contact_name && donor.contact_phone && /^01[3-9]\d{8}$/.test(donor.contact_phone) && (
-                      <a href={`tel:${donor.contact_phone}`} className="relative z-10 flex items-center justify-between rounded-lg bg-emerald-500/15 p-3 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/25">
-                        {donor.contact_phone}
-                        <span className="flex items-center gap-2"><Phone size={16} /> Call</span>
-                      </a>
-                    )}
                     <div className="pt-2 border-t border-neutral-800 flex items-center justify-between text-xs">
                       <span className="text-neutral-300 flex items-center gap-1 font-medium">
                         <MapPin className="w-3.5 h-3.5 text-neutral-500" />
@@ -358,7 +355,16 @@ function FindDonorsContent() {
                         </Badge>
                       </div>
                     </div>
-                    <DonorProfile donor={donor} />
+                    {signedIn ? (
+                      <DonorProfile donor={donor} />
+                    ) : (
+                      <Link
+                        href="/login"
+                        className="text-xs font-semibold text-brand-400 after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand-400"
+                      >
+                        Sign in to view profile →
+                      </Link>
+                    )}
                   </CardContent>
                 </Card>
               ))}
