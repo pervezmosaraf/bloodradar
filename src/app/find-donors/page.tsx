@@ -44,6 +44,60 @@ interface DonorSearchResult {
   is_demo: boolean;
 }
 
+function DonorProfile({ donor }: { donor: DonorSearchResult }) {
+  const dialog = React.useRef<HTMLDialogElement>(null);
+  const name = donor.contact_name || donor.label;
+  const phone = donor.contact_name && donor.contact_phone && /^01[3-9]\d{8}$/.test(donor.contact_phone)
+    ? donor.contact_phone : null;
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={`View profile for ${name}`}
+        onClick={() => dialog.current?.showModal()}
+        className="cursor-pointer text-xs font-semibold text-brand-400 after:absolute after:inset-0 after:rounded-xl hover:text-brand-300 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand-400"
+      >
+        View profile →
+      </button>
+      <dialog
+        ref={dialog}
+        aria-label="Donor profile"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-neutral-700 bg-[#101014] p-6 text-white shadow-xl backdrop:bg-black/75"
+        onClick={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const box = event.currentTarget.getBoundingClientRect();
+          if (event.clientX < box.left || event.clientX > box.right ||
+              event.clientY < box.top || event.clientY > box.bottom) dialog.current?.close();
+        }}
+      >
+        <div className="flex items-center justify-between">
+          <h2 className="font-bold">Donor profile</h2>
+          <button type="button" className="rounded-lg px-3 py-2 text-sm hover:bg-neutral-800" onClick={() => dialog.current?.close()}>Close</button>
+        </div>
+        <h3 className="my-5 text-2xl font-bold [overflow-wrap:anywhere]">{name}</h3>
+        <dl className="grid grid-cols-2 gap-y-4 border-y border-neutral-800 py-5 text-sm">
+          <dt>Blood group</dt><dd className="text-right font-bold text-brand-400">{donor.blood_group}</dd>
+          <dt>Distance</dt><dd className="text-right">~{donor.distance_km} km away</dd>
+          <dt>Availability</dt><dd className="text-right">{donor.is_available ? "Available" : "Unavailable"}</dd>
+          <dt>Mobile</dt><dd className="text-right">{phone || "Private"}</dd>
+        </dl>
+        {donor.is_demo && <p className="mt-4">Demo profile</p>}
+        {phone ? (
+          <a className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-emerald-700 p-3 font-semibold" href={`tel:${phone}`}>
+            <Phone size={18} /> Call donor
+          </a>
+        ) : (
+          <p className="mt-5 text-sm leading-relaxed text-neutral-400">
+            Only signed-in members can see contact details shared by a donor.
+          </p>
+        )}
+      </dialog>
+    </>
+  );
+}
+
 function FindDonorsContent() {
   const searchParams = useSearchParams();
   const supabase = createClient();
@@ -225,7 +279,7 @@ function FindDonorsContent() {
         <div className="p-4 rounded-xl bg-blue-500/15 border border-blue-500/30 text-xs text-blue-200 flex items-start gap-3 shadow-sm">
           <Shield className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
           <p className="leading-relaxed">
-            Signed-in members can see names and mobile numbers only when donors choose to share them in their dashboard. Distances are approximate.
+            Signed-in members can see names and mobile numbers only when donors choose to share them. Distances are approximate.
           </p>
         </div>
 
@@ -264,7 +318,7 @@ function FindDonorsContent() {
           ) : results.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {results.map((donor) => (
-                <Card key={donor.id} className="hover:border-neutral-700 transition-all shadow-lg">
+                <Card key={donor.id} className="relative isolate hover:border-brand-500/60 transition-all shadow-lg">
                   <CardContent className="p-5 space-y-3">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-2.5">
@@ -282,7 +336,7 @@ function FindDonorsContent() {
                     </div>
 
                     {donor.contact_name && donor.contact_phone && /^01[3-9]\d{8}$/.test(donor.contact_phone) && (
-                      <a href={`tel:${donor.contact_phone}`} className="flex items-center justify-between rounded-lg bg-emerald-500/15 p-3 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/25">
+                      <a href={`tel:${donor.contact_phone}`} className="relative z-10 flex items-center justify-between rounded-lg bg-emerald-500/15 p-3 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/25">
                         {donor.contact_phone}
                         <span className="flex items-center gap-2"><Phone size={16} /> Call</span>
                       </a>
@@ -304,6 +358,7 @@ function FindDonorsContent() {
                         </Badge>
                       </div>
                     </div>
+                    <DonorProfile donor={donor} />
                   </CardContent>
                 </Card>
               ))}
