@@ -234,6 +234,9 @@ export function DonorDashboardClient({
                 ? "Manage nearby alerts, commitments and donation history."
                 : "Complete your donor registration details to activate emergency proximity broadcasts."}
             </p>
+            <Link href="/dashboard/profile" className="inline-flex items-center py-2 text-sm font-semibold text-brand-400 hover:underline">
+              My Profile →
+            </Link>
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap shrink-0">

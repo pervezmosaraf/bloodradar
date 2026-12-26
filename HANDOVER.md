@@ -41,3 +41,7 @@ If an application release fails, inspect the deployment logs and compare the pri
 ## Verification boundaries
 
 Production tests must use authorized synthetic identities and isolate alerts. Check exact ownership before cleanup. Preserve audit records. Never test on an existing user's account. Do not replay the old Phase 07 runners. Their original development project became production. The historical course documents predate subsequent releases and are not operating instructions.
+
+## Member profiles
+
+Donor and requester dashboards link to /dashboard/profile. Only the authenticated owner can update their name and mobile using the existing profiles policy. No schema change. Test with two isolated accounts, reload each after saving, verify the other stays unchanged and remove both fixtures. Local tests, lint, build and disposable SQL suite passed.

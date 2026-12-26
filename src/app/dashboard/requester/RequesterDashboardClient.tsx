@@ -246,6 +246,9 @@ export function RequesterDashboardClient({
             <p className="text-xs sm:text-sm text-neutral-400">
               Broadcast verified emergency blood requests with automated 3 km to 10 km cascading donor matching and monitor live lifecycles.
             </p>
+            <Link href="/dashboard/profile" className="inline-flex items-center py-2 text-sm font-semibold text-brand-400 hover:underline">
+              My Profile →
+            </Link>
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap">

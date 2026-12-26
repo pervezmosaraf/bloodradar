@@ -61,3 +61,7 @@ New confirmations target the production login page. Signed-in donors can finish 
 - Verification covers functional and access requirements, not a third-party security assessment or clinical validation. No claim of uninterrupted future scheduler operation is implied.
 
 See [handover](../HANDOVER.md) for the release process and recovery boundaries.
+
+## Member profiles
+
+Donor and requester dashboards link to /dashboard/profile. Only the authenticated owner can update their name and mobile using the existing profiles policy. No schema change. Test with two isolated accounts, reload each after saving, verify the other stays unchanged and remove both fixtures. Local tests, lint, build and disposable SQL suite passed.
